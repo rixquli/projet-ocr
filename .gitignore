@@ -6,3 +6,6 @@ main
 a.out
 .vscode/
 data/train/*.csv
+ocr
+export_pdf
+demo/
