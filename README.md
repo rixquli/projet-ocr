@@ -10,55 +10,77 @@ on an EPITA machine:
     pkg-config --modversion sdl2 SDL2_image
     make
 
+From the root, `make` builds the core and the GTK app, `make demo` runs the
+preprocessing on the images of stigant-app/core/data/test_images (results in
+demo/), and `make clean` removes everything.
+
 SDL2_image is a separate library from SDL2. It is used to load and save PNG
 images. No image processing algorithm is delegated to it.
 
 ## Run
 
-Create the output directory before running the program:
+Build and run from stigant-app/core. Create the output directory first:
 
+    cd stigant-app/core
+    make
     mkdir -p output
-    ./ocr data/input.png output
+    ./ocr input.png output
 
-The program saves gray.png, binary.png and rotated.png in that directory.
-Existing files with the same names are replaced. The default black and white
-threshold is calculated with Otsu's method. To choose one manually:
+The program saves gray.png, contrast.png, binary.png and rotated.png in that
+directory, one per preprocessing step. Existing files are replaced.
 
-    ./ocr data/input.png output --threshold 180
+Preprocessing, in order:
+- contrast stretching (the darkest and lightest 0.5% are ignored);
+- optional 3x3 median filter against grain (`--median`); it also erases
+  lines 1 pixel thick, so it is off by default;
+- black and white with Sauvola's local threshold, which handles uneven
+  lighting. Otsu's global threshold or a fixed one can be chosen instead;
+- removal of black specks smaller than 1/20000 of the image;
+- rotation.
 
-Rotate clockwise by 15 degrees, or estimate a correction between -30 and 30:
+    ./ocr input.png output --otsu
+    ./ocr input.png output --threshold 180
 
-    ./ocr data/input.png output --rotate 15
-    ./ocr data/input.png output --auto
+Rotate clockwise by 15 degrees, or estimate a correction between -30 and 30
+(a 90 or 180 degree turn is not detected):
 
-Extract a grid with visible borders:
+    ./ocr input.png output --rotate 15
+    ./ocr input.png output --auto
 
-    ./ocr data/input.png output --grid
+Extract a grid with visible borders, and also the word list next to it:
 
-The extraction returns a LetterGrid in memory. Its letters[row][column]
-contains a 28 by 28 Image. The caller owns it and must call letter_grid_free.
-The command also saves files named grid_ROW_COLUMN.png, starting at zero.
-The grid detector
-is experimental: it assumes long, dark, straight borders and can mistake other
-lines for grid lines. Inspect the resulting images and counts.
+    ./ocr input.png output --grid
+    ./ocr input.png output --words
 
-To inspect connected components in a rectangular area:
+The grid is returned as a LetterGrid: letters[row][column] is a 28 by 28
+Image, saved as grid_ROW_COLUMN.png. The word list is everything outside the
+grid with the height of a letter, grouped into lines, then into words. It is
+returned as a WordList and saved as word_WORD_LETTER.png. Touching letters
+are not split yet. The grid detector assumes long, dark, straight borders.
 
-    ./ocr data/input.png output --components X Y WIDTH HEIGHT
+To inspect connected components in a rectangular area of rotated.png:
 
-Coordinates refer to rotated.png, not the original image. The files are named
-with their position. A component can be noise, part of a letter, or several
-touching letters; components are not grouped into words. Choose a region
-containing the word list and check the output visually.
+    ./ocr input.png output --components X Y WIDTH HEIGHT
 
 Each extracted image is 28 by 28 pixels, with a black character on a white
-background. The character fits in a centered 20 by 20 area while retaining its
-proportions. Options can be combined, for example:
+background, fitted in a centered 20 by 20 area. Options can be combined:
 
-    ./ocr data/input.png output --rotate -5 --grid
+    ./ocr input.png output --auto --words
 
 Use a clean output directory when comparing runs: older letter files are not
-automatically removed. `make clean` removes the executable and object files.
+automatically removed. `make clean` removes the executables and object files.
+
+From code, `preprocess()` in preprocessing/preprocessing.h runs the whole
+chain on a gray image.
+
+## Export
+
+`export_pdf()` in export/export.h writes the solved grid as an A4 PDF, with
+the found words circled. It needs no library. A demo reads a grid in the
+solver format and searches the words exactly:
+
+    make export_pdf
+    ./export_pdf solved.pdf grid.txt hello world
 
 ## Neural network
 

@@ -1,0 +1,239 @@
+#include "preprocessing.h"
+
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+#define SAUVOLA_K 0.2
+#define SAUVOLA_R 128.0
+
+// 3x3 median filter against grain -> returns NULL on failure
+Image *image_median(const Image *image)
+{
+    Image *output = image_create(image->width, image->height);
+    if (!output)
+        return NULL;
+
+    for (int y = 0; y < image->height; y++)
+        for (int x = 0; x < image->width; x++)
+        {
+            unsigned char values[9];
+            int n = 0;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int sx = x + dx, sy = y + dy;
+                    if (sx < 0) sx = 0;
+                    if (sy < 0) sy = 0;
+                    if (sx >= image->width) sx = image->width - 1;
+                    if (sy >= image->height) sy = image->height - 1;
+                    unsigned char v =
+                        image->pixels[(size_t)sy * image->width + sx];
+                    int i = n++;
+                    for (; i > 0 && values[i - 1] > v; i--)
+                        values[i] = values[i - 1];
+                    values[i] = v;
+                }
+            output->pixels[(size_t)y * image->width + x] = values[4];
+        }
+    return output;
+}
+
+// Spreads the gray levels over 0..255, ignoring the extreme 0.5%
+void image_stretch_contrast(Image *image)
+{
+    size_t hist[256] = {0};
+    size_t total = (size_t)image->width * image->height;
+    for (size_t i = 0; i < total; i++)
+        hist[image->pixels[i]]++;
+
+    size_t cut = total / 200, seen = 0;
+    int low = 0, high = 255;
+    while (low < 255 && (seen += hist[low]) <= cut)
+        low++;
+    seen = 0;
+    while (high > 0 && (seen += hist[high]) <= cut)
+        high--;
+    // Only paper grain, stretching it would create noise
+    if (high - low < 32)
+        return;
+
+    for (size_t i = 0; i < total; i++)
+    {
+        int v = (image->pixels[i] - low) * 255 / (high - low);
+        image->pixels[i] = v < 0 ? 0 : v > 255 ? 255 : v;
+    }
+}
+
+// Applies a threshold to the image -> (pixels <= threshold become black)
+void image_threshold(Image *image, int threshold)
+{
+    size_t total = (size_t)image->width * image->height;
+    for (size_t i = 0; i < total; i++)
+        image->pixels[i] = image->pixels[i] <= threshold ? 0 : 255;
+}
+
+// Finds the threshold with Otsu's method
+int image_otsu(const Image *image)
+{
+    size_t hist[256] = {0};
+    size_t total = (size_t)image->width * image->height;
+    double sum = 0;
+
+    for (size_t i = 0; i < total; i++)
+        hist[image->pixels[i]]++;
+    for (int i = 0; i < 256; i++)
+        sum += (double)i * hist[i];
+
+    size_t left_count = 0;
+    double left_sum = 0;
+    double best = -1;
+    int threshold = 127;
+
+    for (int i = 0; i < 255; i++)
+    {
+        left_count += hist[i];
+        left_sum += (double)i * hist[i];
+        if (!left_count || left_count == total)
+            continue;
+        double left_mean = left_sum / left_count;
+        double right_mean = (sum - left_sum) / (total - left_count);
+        double difference = left_mean - right_mean;
+        double score = (double)left_count * (total - left_count) *
+                       difference * difference;
+        if (score > best)
+        {
+            best = score;
+            threshold = i;
+        }
+    }
+    return threshold;
+}
+
+static double at(const double *table, int width, int x, int y)
+{
+    return table[(size_t)y * (width + 1) + x];
+}
+
+// Local threshold t = m * (1 + k * (s / R - 1)) on the window around each
+// pixel, with integral images -> returns 1 on success and 0 on failure
+int image_sauvola(Image *image, int window, double k)
+{
+    int w = image->width, h = image->height;
+    size_t cells = ((size_t)w + 1) * ((size_t)h + 1);
+    if (cells > SIZE_MAX / sizeof(double))
+        return 0;
+    double *sums = calloc(cells, sizeof(*sums));
+    double *squares = calloc(cells, sizeof(*squares));
+    if (!sums || !squares)
+    {
+        free(sums);
+        free(squares);
+        return 0;
+    }
+
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++)
+        {
+            double v = image->pixels[(size_t)y * w + x];
+            size_t i = (size_t)(y + 1) * (w + 1) + x + 1;
+            sums[i] = v + sums[i - 1] + sums[i - w - 1] - sums[i - w - 2];
+            squares[i] = v * v + squares[i - 1] + squares[i - w - 1] -
+                         squares[i - w - 2];
+        }
+
+    int half = window / 2;
+    for (int y = 0; y < h; y++)
+    {
+        int y0 = y - half < 0 ? 0 : y - half;
+        int y1 = y + half + 1 > h ? h : y + half + 1;
+        for (int x = 0; x < w; x++)
+        {
+            int x0 = x - half < 0 ? 0 : x - half;
+            int x1 = x + half + 1 > w ? w : x + half + 1;
+            double n = (double)(x1 - x0) * (y1 - y0);
+            double sum = at(sums, w, x1, y1) - at(sums, w, x0, y1) -
+                         at(sums, w, x1, y0) + at(sums, w, x0, y0);
+            double square = at(squares, w, x1, y1) -
+                            at(squares, w, x0, y1) -
+                            at(squares, w, x1, y0) + at(squares, w, x0, y0);
+            double mean = sum / n;
+            double variance = square / n - mean * mean;
+            double deviation = variance > 0 ? sqrt(variance) : 0;
+            double t = mean * (1 + k * (deviation / SAUVOLA_R - 1));
+            unsigned char *pixel = &image->pixels[(size_t)y * w + x];
+            *pixel = *pixel <= t ? 0 : 255;
+        }
+    }
+    free(sums);
+    free(squares);
+    return 1;
+}
+
+static int save_step(const Image *image, const char *directory,
+                     const char *name)
+{
+    if (!directory)
+        return 1;
+    char path[1024];
+    int length = snprintf(path, sizeof(path), "%s/%s", directory, name);
+    if (length <= 0 || (size_t)length >= sizeof(path) ||
+        !image_save(image, path))
+    {
+        fprintf(stderr, "Cannot save %s\n", name);
+        return 0;
+    }
+    return 1;
+}
+
+static int binarize(Image *image, const PreprocessOptions *options)
+{
+    int side = image->width < image->height ? image->width : image->height;
+    int window = side / 20 < 15 ? 15 : side / 20;
+    switch (options->method)
+    {
+    case BINARIZE_OTSU:
+        image_threshold(image, image_otsu(image));
+        return 1;
+    case BINARIZE_FIXED:
+        image_threshold(image, options->threshold);
+        return 1;
+    default:
+        return image_sauvola(image, window, SAUVOLA_K);
+    }
+}
+
+Image *preprocess(const Image *gray, const PreprocessOptions *options,
+                  const char *debug_dir, double *angle)
+{
+    Image *image = options->median ? image_median(gray) : image_clone(gray);
+    if (!image)
+        return NULL;
+    image_stretch_contrast(image);
+
+    size_t speck = (size_t)image->width * image->height / 20000;
+    if (!save_step(image, debug_dir, "contrast.png") ||
+        !binarize(image, options) ||
+        !image_remove_small(image, speck < 4 ? 4 : speck) ||
+        !save_step(image, debug_dir, "binary.png"))
+    {
+        image_free(image);
+        return NULL;
+    }
+
+    double degrees = options->degrees;
+    if (options->auto_rotate)
+        degrees += image_find_skew(image);
+    if (angle)
+        *angle = degrees;
+
+    Image *rotated = image_rotate(image, degrees);
+    image_free(image);
+    if (rotated && !save_step(rotated, debug_dir, "rotated.png"))
+    {
+        image_free(rotated);
+        return NULL;
+    }
+    return rotated;
+}

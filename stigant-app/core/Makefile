@@ -1,11 +1,16 @@
 CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra
-CPPFLAGS = -Iinclude $(shell pkg-config --cflags sdl2 SDL2_image)
+MODULES = image preprocessing segmentation
+CPPFLAGS = $(addprefix -I,$(MODULES)) \
+           $(shell pkg-config --cflags sdl2 SDL2_image)
 LDLIBS = $(shell pkg-config --libs sdl2 SDL2_image) -lm
-OBJECTS = src/main.o src/image.o src/segment.o
+OBJECTS = main.o image/image.o image/components.o \
+          preprocessing/preprocessing.o preprocessing/rotation.o \
+          segmentation/segment.o segmentation/words.o
+HEADERS = image/image.h preprocessing/preprocessing.h segmentation/segment.h
 
 # Neural network: no SDL, and no -std=c11 because csv.c uses POSIX getline
-NN_CFLAGS = -Wall -Wextra -fsanitize=address -O2 -Iinclude
+NN_CFLAGS = -Wall -Wextra -fsanitize=address -O3 -Iinclude
 NN_LDLIBS = -lm
 
 all: ocr
@@ -13,8 +18,12 @@ all: ocr
 ocr: $(OBJECTS)
 	$(CC) $(CFLAGS) $(OBJECTS) -o $@ $(LDLIBS)
 
-src/%.o: src/%.c include/image.h include/segment.h
+%.o: %.c $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+# PDF export demo, no library needed
+export_pdf: export/main.c export/export.c export/export.h
+	$(CC) $(CFLAGS) -Iexport export/main.c export/export.c -o $@ -lm
 
 solver: solver/solver.c solver/main.c solver/solver.h
 	$(CC) $(CFLAGS) solver/main.c solver/solver.c -o solver/solver
@@ -34,6 +43,6 @@ nxor: neural_network/nxor.c
 	$(CC) $(NN_CFLAGS) $< -o $@ $(NN_LDLIBS)
 
 clean:
-	rm -f $(OBJECTS) ocr solver/solver neural_network/csv.o neural_network_app ocr_nn nxor
+	rm -f $(OBJECTS) ocr export_pdf solver/solver neural_network/csv.o neural_network_app ocr_nn nxor
 
 .PHONY: all clean solver nn

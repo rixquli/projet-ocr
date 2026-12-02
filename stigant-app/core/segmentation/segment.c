@@ -1,5 +1,6 @@
 #include "segment.h"
 
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -11,7 +12,8 @@ static int find_lines(const Image *image, int vertical, int *lines, int max)
     int other = vertical ? image->height : image->width;
 
     int *projection = calloc((size_t)length, sizeof(*projection));
-    if (!projection) return -1;
+    if (!projection)
+        return -1;
 
     int peak = 0;
     for (int p = 0; p < length; p++)
@@ -28,7 +30,8 @@ static int find_lines(const Image *image, int vertical, int *lines, int max)
     }
 
     int limit = peak * 3 / 5;
-    if (limit < 20) limit = 20;
+    if (limit < 20)
+        limit = 20;
 
     int count = 0;
     for (int p = 0; p < length; p++)
@@ -36,25 +39,67 @@ static int find_lines(const Image *image, int vertical, int *lines, int max)
         if (projection[p] < limit)
             continue;
         int start = p;
-        while (p+1 < length && projection[p+1] >= limit)
+        while (p + 1 < length && projection[p + 1] >= limit)
             p++;
         if (count == max)
         {
             free(projection);
             return -1;
         }
-        lines[count++] = (start+p)/2;
+        lines[count++] = (start + p) / 2;
     }
     free(projection);
     return count;
 }
 
-// Saves a letter from the image to a file in PNG format -> returns 1 on success and 0 on failure
+// Crops the letter in a rectangle, scales it to fit 20x20 and centers it
+// in a 28x28 image -> returns NULL on failure or if the area is empty
+Image *image_letter(const Image *image, int x, int y, int width, int height)
+{
+    if (!image_contains(image, (Rect){x, y, width, height}))
+        return NULL;
+
+    int left = x + width, right = x - 1, top = y + height, bottom = y - 1;
+    for (int py = y; py < y + height; py++)
+        for (int px = x; px < x + width; px++)
+            if (image->pixels[(size_t)py * image->width + px] == 0)
+            {
+                if (px < left) left = px;
+                if (px > right) right = px;
+                if (py < top) top = py;
+                if (py > bottom) bottom = py;
+            }
+    if (right < left)
+        return NULL;
+
+    int w = right - left + 1, h = bottom - top + 1;
+    double scale = fmin(20.0 / w, 20.0 / h);
+    int nw = (int)fmax(1, round(w * scale));
+    int nh = (int)fmax(1, round(h * scale));
+
+    Image *output = image_create(28, 28);
+    if (!output)
+        return NULL;
+
+    int ox = (28 - nw) / 2, oy = (28 - nh) / 2;
+    for (int py = 0; py < nh; py++)
+        for (int px = 0; px < nw; px++)
+        {
+            int sx = left + px * w / nw;
+            int sy = top + py * h / nh;
+            output->pixels[(size_t)(oy + py) * 28 + ox + px] =
+                image->pixels[(size_t)sy * image->width + sx];
+        }
+    return output;
+}
+
+// Saves a letter from the image as PNG -> returns 1 on success
 static int write_letter(const Image *image, Rect box, const char *directory,
                         const char *name)
 {
     Image *letter = image_letter(image, box.x, box.y, box.width, box.height);
-    if (!letter) return 0;
+    if (!letter)
+        return 0;
 
     char path[1024];
     int length = snprintf(path, sizeof(path), "%s/%s.png", directory, name);
@@ -102,6 +147,8 @@ LetterGrid *segment_grid(const Image *image)
         return NULL;
     grid->rows = ny - 1;
     grid->columns = nx - 1;
+    grid->area = (Rect){xs[0], ys[0], xs[nx - 1] - xs[0] + 1,
+                        ys[ny - 1] - ys[0] + 1};
     grid->letters = calloc((size_t)grid->rows, sizeof(*grid->letters));
     if (!grid->letters)
     {
@@ -140,14 +187,15 @@ LetterGrid *segment_grid(const Image *image)
     return grid;
 }
 
-// Saves the letters in the grid to files in PNG format -> returns 1 on success and 0 on failure
+// Saves the letters of the grid as PNG -> returns 1 on success
 int letter_grid_save(const LetterGrid *grid, const char *directory)
 {
     for (int row = 0; row < grid->rows; row++)
         for (int col = 0; col < grid->columns; col++)
         {
             char path[1024];
-            int length = snprintf(path, sizeof(path), "%s/grid_%03d_%03d.png",
+            int length = snprintf(path, sizeof(path),
+                                  "%s/grid_%03d_%03d.png",
                                   directory, row, col);
             if (length < 0 || (size_t)length >= sizeof(path) ||
                 !image_save(grid->letters[row][col], path))
@@ -159,88 +207,44 @@ int letter_grid_save(const LetterGrid *grid, const char *directory)
     return 1;
 }
 
-// Compares two rectangles for sorting by top-left corner
-static int compare_rects(const void *a, const void *b)
+// Compares two components for sorting by top-left corner
+static int compare_boxes(const void *a, const void *b)
 {
-    const Rect *left = a, *right = b;
+    const Rect *left = &((const Component *)a)->box;
+    const Rect *right = &((const Component *)b)->box;
     if (left->y != right->y)
         return left->y < right->y ? -1 : 1;
     return left->x < right->x ? -1 : left->x > right->x;
 }
 
-// Segments the image into connected components -> returns 1 on success and 0 on failure
+// Saves the components of an area as letters -> returns 1 on success
 int segment_components(const Image *image, Rect area, const char *directory)
 {
-    if (area.x < 0 || area.y < 0 || area.width <= 0 || area.height <= 0 ||
-        area.x > image->width - area.width ||
-        area.y > image->height - area.height)
+    Component *components;
+    size_t count;
+    if (!image_components(image, area, &components, &count))
         return 0;
-    size_t count = (size_t)area.width * area.height;
-    if (count > SIZE_MAX / sizeof(size_t) ||
-        count > SIZE_MAX / sizeof(Rect))
-        return 0;
-    unsigned char *seen = calloc(count, 1);
-    size_t *queue = malloc(count * sizeof(*queue));
-    Rect *boxes = malloc(count * sizeof(*boxes));
-    if (!seen || !queue || !boxes)
-    {
-        free(seen); free(queue); free(boxes);
-        return 0;
-    }
-    size_t box_count = 0;
-    for (size_t start = 0; start < count; start++)
-    {
-        int x = (int)(start % area.width), y = (int)(start / area.width);
-        if (seen[start] || image->pixels[(size_t)(area.y+y) *
-                                        image->width+area.x+x] != 0)
-            continue;
 
-        size_t head = 0, tail = 0;
-        queue[tail++] = start;
-        seen[start] = 1;
-
-        int minx = x, maxx = x, miny = y, maxy = y;
-        while (head < tail)
-        {
-            size_t current = queue[head++];
-            int cx = (int)(current % area.width);
-            int cy = (int)(current / area.width);
-            if (cx<minx) minx = cx;
-            if (cx>maxx) maxx = cx;
-            if (cy<miny) miny = cy;
-            if (cy>maxy) maxy = cy;
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++)
-                {
-                    int xx = cx + dx, yy = cy + dy;
-                    if (xx < 0 || yy < 0 || xx >= area.width ||
-                        yy >= area.height)
-                        continue;
-                    size_t index = (size_t)yy * area.width + xx;
-                    if (!seen[index] &&
-                        image->pixels[(size_t)(area.y + yy) * image->width +
-                                      area.x + xx] == 0)
-                    {
-                        seen[index] = 1;
-                        queue[tail++] = index;
-                    }
-                }
-        }
-        if (tail >= 5 && maxy-miny >= 4 && maxx-minx >= 1)
-            boxes[box_count++] = (Rect){area.x+minx, area.y+miny,
-                                        maxx-minx+1, maxy-miny+1};
+    size_t kept = 0;
+    for (size_t i = 0; i < count; i++)
+    {
+        Rect box = components[i].box;
+        if (components[i].size >= 5 && box.height >= 5 && box.width >= 2)
+            components[kept++] = components[i];
     }
-    qsort(boxes, box_count, sizeof(*boxes), compare_rects);
+    qsort(components, kept, sizeof(*components), compare_boxes);
+
     int ok = 1;
-    for (size_t i = 0; i < box_count; i++)
+    for (size_t i = 0; i < kept; i++)
     {
+        Rect box = components[i].box;
         char name[64];
         snprintf(name, sizeof(name), "component_%04zu_x%d_y%d", i,
-                 boxes[i].x, boxes[i].y);
-        if (!write_letter(image, boxes[i], directory, name))
+                 box.x, box.y);
+        if (!write_letter(image, box, directory, name))
             ok = 0;
     }
-    printf("Saved %zu components (check them visually).\n", box_count);
-    free(seen); free(queue); free(boxes);
-    return ok && box_count > 0;
+    printf("Saved %zu components (check them visually).\n", kept);
+    free(components);
+    return ok && kept > 0;
 }
