@@ -1,6 +1,6 @@
 CC      = gcc
 LIBS_NAME    = gtk+-3.0 fontconfig
-CFLAGS  = -Wall -Isrc $(shell pkg-config --cflags $(LIBS_NAME)) \
+CFLAGS  = -Wall -Isrc -Iutils/linked-list $(shell pkg-config --cflags $(LIBS_NAME)) \
           -DFONT_DIR=\"$(CURDIR)/src/assets/fonts/\"
 LIBS    = $(shell pkg-config --libs $(LIBS_NAME)) -lm
 
@@ -15,9 +15,10 @@ SRC = src/main.c \
 	  src/window/solver/stigant-solver.c \
 	  src/window/solver/stigant-solver-model.c \
 	  src/window/solver/stigant-solver-controller.c \
-      src/widgets/stigant-grid-builder.c
+      src/widgets/stigant-grid-builder.c \
+      utils/linked-list/linked-list.c
 
-HDR = $(shell find src -name '*.h')
+HDR = $(shell find src utils -name '*.h')
 
 RES_XML  = src/assets/stigant.gresource.xml
 RES_C    = src/build/stigant-resources.c

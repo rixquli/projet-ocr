@@ -1,7 +1,53 @@
 #pragma once
 #include <gtk/gtk.h>
 
+G_BEGIN_DECLS
+
+typedef enum
+{
+  STIGANT_GENERATE_SIZE_10,
+  STIGANT_GENERATE_SIZE_12,
+  STIGANT_GENERATE_SIZE_15
+} StigantGenerateSize;
+
+typedef enum
+{
+  STIGANT_GENERATE_LEVEL_EASY,
+  STIGANT_GENERATE_LEVEL_MEDIUM,
+  STIGANT_GENERATE_LEVEL_HARD
+} StigantGenerateLevel;
+
+
+typedef enum
+{
+  STIGANT_GENERATE_ONBORDING,
+  STIGANT_GENERATE_RESULT
+} StigantGenerateStep;
+
+GType stigant_generate_size_get_type(void);
+GType stigant_generate_level_get_type(void);
+GType stigant_generate_step_get_type(void);
+#define STIGANT_TYPE_GENERATE_SIZE  (stigant_generate_size_get_type())
+#define STIGANT_TYPE_GENERATE_LEVEL (stigant_generate_level_get_type())
+#define STIGANT_TYPE_GENERATE_STEP (stigant_generate_step_get_type())
+
 #define STIGANT_TYPE_GENERATE_MODEL (stigant_generate_model_get_type())
 G_DECLARE_FINAL_TYPE(StigantGenerateModel, stigant_generate_model, STIGANT, GENERATE_MODEL, GObject)
 
-StigantGenerateModel *stigant_generate_model_new();
+StigantGenerateModel *stigant_generate_model_new(void);
+
+void stigant_generate_model_set_title(StigantGenerateModel *self, const char *title);
+void stigant_generate_model_set_level(StigantGenerateModel *self, StigantGenerateLevel level);
+void stigant_generate_model_set_step(StigantGenerateModel *self, StigantGenerateStep level);
+void stigant_generate_model_set_size(StigantGenerateModel *self, StigantGenerateSize size);
+int  stigant_generate_model_add_word(StigantGenerateModel *self, const char *word);
+int  stigant_generate_model_remove_word(StigantGenerateModel *self, const char *word);
+
+const char          *stigant_generate_model_get_title(StigantGenerateModel *self);
+StigantGenerateLevel stigant_generate_model_get_level(StigantGenerateModel *self);
+StigantGenerateSize  stigant_generate_model_get_size(StigantGenerateModel *self);
+int                  stigant_generate_model_get_nb_words(StigantGenerateModel *self);
+char               **stigant_generate_model_dup_words(StigantGenerateModel *self); /* à libérer avec g_strfreev() */
+void stigant_generate_model_print_data(StigantGenerateModel *self);
+StigantGenerateStep stigant_generate_model_get_step(StigantGenerateModel *self);
+G_END_DECLS

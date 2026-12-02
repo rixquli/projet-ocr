@@ -30,6 +30,26 @@ stigant_generate_controller_init(StigantGenerateController *self)
 {
 }
 
+void stigant_generate_controller_update_title(StigantGenerateController *self,const char *title){
+    stigant_generate_model_set_title(self->model,title);
+}
+
+void stigant_generate_controller_update_level(StigantGenerateController *self,int level){
+    stigant_generate_model_set_level(self->model,level);
+}
+
+void stigant_generate_controller_update_size(StigantGenerateController *self,int size){
+    stigant_generate_model_set_size(self->model,size);
+}
+
+int stigant_generate_controller_add_word(StigantGenerateController *self,const char* word){
+    return stigant_generate_model_add_word(self->model,word);
+}
+
+void stigant_generate_controller_remove_word(StigantGenerateController *self,const char* word){
+    stigant_generate_model_remove_word(self->model,word);
+}
+
 StigantGenerateController *
 stigant_generate_controller_new(StigantGenerateModel *model)
 {

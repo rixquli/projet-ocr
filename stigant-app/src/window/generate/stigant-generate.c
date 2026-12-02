@@ -17,6 +17,10 @@ struct _StigantGenerate
 
 G_DEFINE_FINAL_TYPE(StigantGenerate, stigant_generate, GTK_TYPE_STACK)
 
+/* Fonctions de conversion pour les bindings (définies plus bas) */
+static gboolean nb_words_to_remain_text(GBinding *binding, const GValue *from, GValue *to, gpointer user_data);
+static gboolean level_to_text(GBinding *binding, const GValue *from, GValue *to, gpointer user_data);
+
 static void
 add_page(StigantGenerate *self, const char *resource,
          const char *page, const char *name)
@@ -53,9 +57,40 @@ stigant_generate_init(StigantGenerate *self)
 
   self->pages = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_object_unref); // create a dictionary
 
-  add_page(self, UI "generator/stigant-gen-home.ui", "gen_home", "gen-home");
-  add_page(self, UI "generator/stigant-gen-result.ui", "gen_result", "gen-result");
+  add_page(self, UI "generator/stigant-gen-home.ui", "gen_home", "generate-onbording");
+  add_page(self, UI "generator/stigant-gen-result.ui", "gen_result", "generate-result");
 
+    // Binding function
+
+  g_signal_connect(
+    self->model,
+    "notify::step",
+    G_CALLBACK(on_stigant_step_changed),
+    self
+  );
+
+  g_object_bind_property_full(self->model, "remaining-words",
+                              stigant_generate_lookup(self, "gen_home", "remain_label"), "label",
+                              G_BINDING_SYNC_CREATE,
+                              nb_words_to_remain_text, NULL, NULL, NULL);
+
+  g_object_bind_property_full(self->model, "level",
+                              stigant_generate_lookup(self, "gen_home", "diff_hint"), "label",
+                              G_BINDING_SYNC_CREATE,
+                              level_to_text, NULL, NULL, NULL);
+
+  g_object_bind_property(self->model, "title",
+                        stigant_generate_lookup(self, "gen_home", "title_entry"), "text",
+                        G_BINDING_SYNC_CREATE);
+
+  // Title Entry
+  g_signal_connect(
+      stigant_generate_lookup(self, "gen_home", "title_entry"),
+      "changed",
+      G_CALLBACK(on_change_title),
+      self);
+
+  // Radio Group Level
   g_signal_connect(
       stigant_generate_lookup(self, "gen_home", "diff_easy"),
       "clicked",
@@ -72,8 +107,24 @@ stigant_generate_init(StigantGenerate *self)
       "clicked",
       G_CALLBACK(on_change_level),
       self);
+    
+  // Radio Group Size
+  g_signal_connect(
+      stigant_generate_lookup(self, "gen_home", "size_10"),
+      "clicked",
+      G_CALLBACK(on_change_size),
+      self);
+  g_signal_connect(
+      stigant_generate_lookup(self, "gen_home", "size_12"),
+      "clicked",
+      G_CALLBACK(on_change_size),
+      self);
 
-  // Binding function
+  g_signal_connect(
+      stigant_generate_lookup(self, "gen_home", "size_15"),
+      "clicked",
+      G_CALLBACK(on_change_size),
+      self);
 
   // Validate Generation
   g_signal_connect(
@@ -96,6 +147,37 @@ stigant_generate_init(StigantGenerate *self)
       g_signal_connect(it->data, "clicked", G_CALLBACK(on_sugg_clicked), self);
     }
   g_list_free(suggs);
+}
+
+static gboolean
+nb_words_to_remain_text(GBinding *binding, const GValue *from, GValue *to, gpointer user_data)
+{
+  int nb = g_value_get_int(from);
+  g_value_take_string(to, g_strdup_printf("%d restants", nb));
+  return TRUE;
+}
+
+static gboolean
+level_to_text(GBinding *binding, const GValue *from, GValue *to, gpointer user_data)
+{
+  switch (g_value_get_enum(from))
+    {
+    case STIGANT_GENERATE_LEVEL_EASY:
+      g_value_set_static_string(to, "Horizontal et vertical uniquement");
+      break;
+
+    case STIGANT_GENERATE_LEVEL_MEDIUM:
+      g_value_set_static_string(to, "Horizontal, vertical et diagonales");
+      break;
+
+    case STIGANT_GENERATE_LEVEL_HARD: 
+      g_value_set_static_string(to, "Tous les sens, y compris à l'envers");
+      break;
+
+    default:
+      return FALSE; 
+    }
+  return TRUE;
 }
 
 static GList *
@@ -136,6 +218,9 @@ on_chip_remove_clicked(GtkButton *button, gpointer user_data)
 {
   StigantGenerate *self = STIGANT_GENERATE(user_data);
   GtkWidget       *chip = g_object_get_data(G_OBJECT(button), "chip");
+
+  stigant_generate_controller_remove_word(self->controller,g_object_get_data(G_OBJECT(chip), "word"));
+
   gtk_widget_destroy(gtk_widget_get_parent(chip));
 }
 
@@ -147,7 +232,7 @@ stigant_generate_add_word(StigantGenerate *self, const char *raw)
   char *word    = g_utf8_strup(trimmed, -1);
   g_free(trimmed);
 
-  if (*word == '\0' || has_word(self, word) || count_words(self) >= MAX_WORDS)
+  if (*word == '\0' || has_word(self, word) || stigant_generate_controller_add_word(self->controller,word) == 0)
     {
       g_free(word);
       return;
@@ -221,68 +306,41 @@ on_generate_clicked(GtkButton *button, gpointer user_data)
       GTK_REVEALER(stigant_generate_lookup(self, "gen_home", "err_revealer")),
       count_words(self) < 3);
   if (count_words(self) < 3)
-    {
-      return;
-    }
+  {
+    return;
+  }
 
-  GtkRadioButton *active_level_radio = resolve_radio(GTK_RADIO_BUTTON(stigant_generate_lookup(self, "gen_home", "diff_easy")));
-  GtkRadioButton *active_size_radio  = resolve_radio(GTK_RADIO_BUTTON(stigant_generate_lookup(self, "gen_home", "size_10")));
+  stigant_generate_model_print_data(self->model);
+}
 
-  if (active_level_radio)
-    {
-      g_print(
-          "Niveau : %s\n",
-          gtk_button_get_label(GTK_BUTTON(active_level_radio)));
-    }
-  g_print(
-      "Titre : %s\n",
-      gtk_entry_get_text(GTK_ENTRY(stigant_generate_lookup(self, "gen_home", "title_entry"))));
-  if (active_size_radio)
-    {
-      g_print(
-          "Size : %s\n",
-          gtk_button_get_label(GTK_BUTTON(active_size_radio)));
-    }
-
-  GList *words = stigant_generate_get_words(self);
-  g_print("Mots :");
-  for (GList *it = words; it != NULL; it = it->next)
-    g_print(" %s", (const char *) it->data);
-  g_print("\n");
-
-  gtk_revealer_set_reveal_child(
-      GTK_REVEALER(stigant_generate_lookup(self, "gen_home", "err_revealer")),
-      g_list_length(words) < 3);
-  g_list_free(words);
+void
+on_change_title(GtkRadioButton *button, gpointer user_data)
+{
+  StigantGenerate *self  = STIGANT_GENERATE(user_data);
+  const gchar* title = gtk_entry_get_text (GTK_ENTRY(stigant_generate_lookup(self, "gen_home", "title_entry")));
+  stigant_generate_controller_update_title(self->controller,title);
 }
 
 void
 on_change_level(GtkRadioButton *button, gpointer user_data)
 {
   StigantGenerate *self  = STIGANT_GENERATE(user_data);
+  if (!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(button)))
+        return;
   gint             level = atoi(
-      gtk_widget_get_name(GTK_WIDGET(button)));
+  gtk_widget_get_name(GTK_WIDGET(button)));
 
-  switch (level)
-    {
-    case 0:
-      gtk_label_set_label(
-          GTK_LABEL(stigant_generate_lookup(self, "gen_home", "diff_hint")),
-          "Horizontal et vertical uniquement");
-      break;
+  stigant_generate_controller_update_level(self->controller,level);
+}
 
-    case 1:
-      gtk_label_set_label(
-          GTK_LABEL(stigant_generate_lookup(self, "gen_home", "diff_hint")),
-          "Horizontal, vertical et diagonales");
-      break;
-
-    case 2:
-      gtk_label_set_label(
-          GTK_LABEL(stigant_generate_lookup(self, "gen_home", "diff_hint")),
-          "Tous les sens, y compris à l'envers");
-      break;
-    }
+void
+on_change_size(GtkRadioButton *button, gpointer user_data)
+{
+  StigantGenerate *self  = STIGANT_GENERATE(user_data);
+  if (!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(button)))
+        return;
+  gint size = atoi(gtk_widget_get_name(GTK_WIDGET(button)));
+  stigant_generate_controller_update_size(self->controller,size);
 }
 
 GtkRadioButton *
@@ -305,6 +363,25 @@ StigantGenerate *
 stigant_generate_new()
 {
   return g_object_new(STIGANT_TYPE_GENERATE, NULL);
+}
+
+void
+on_stigant_step_changed(GObject    *object,
+                        GParamSpec *pspec,
+                        gpointer    user_data)
+{
+  StigantGenerate *self = STIGANT_GENERATE(user_data);
+  StigantGenerateStep    mode = stigant_generate_model_get_step(self->model);
+  switch (mode)
+    {
+    case STIGANT_GENERATE_ONBORDING:
+      gtk_stack_set_visible_child_name(GTK_STACK(self), "generate-onbording");
+      break;
+
+    case STIGANT_GENERATE_RESULT:
+      gtk_stack_set_visible_child_name(GTK_STACK(self), "generate-result");
+      break;
+    }
 }
 
 GObject *

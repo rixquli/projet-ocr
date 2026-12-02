@@ -12,4 +12,9 @@ void             stigant_generate_add_word(StigantGenerate *self, const char *wo
 GList           *stigant_generate_get_words(StigantGenerate *self);
 void             on_word_entry_activate(GtkEntry *entry, gpointer user_data);
 void             on_sugg_clicked(GtkButton *button, gpointer user_data);
-void             on_change_level(GtkRadioButton *button, gpointer user_data);
+void    on_change_level(GtkRadioButton *button, gpointer user_data);
+void on_change_title(GtkRadioButton *button, gpointer user_data);
+void on_change_size(GtkRadioButton *button, gpointer user_data);
+void on_stigant_step_changed(GObject    *object,
+                        GParamSpec *pspec,
+                        gpointer    user_data);

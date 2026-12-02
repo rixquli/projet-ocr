@@ -15,7 +15,7 @@ stigant_grid_builder_new (const char *cells, int size)
 
   gtk_style_context_add_class (ctx, "letter-grid");
   if (size >= 14)
-    gtk_style_context_add_class (ctx, "dense"); /* cases plus petites */
+    gtk_style_context_add_class (ctx, "dense");
 
   for (int r = 0; r < size; r++)
     for (int c = 0; c < size; c++)
