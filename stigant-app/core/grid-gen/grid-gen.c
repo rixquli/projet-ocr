@@ -133,7 +133,7 @@ int fitWordInThisDir(FixedGrid *grid, char *word, size_t x, size_t y, Direction 
     return 0;
 }
 
-int tryFitAllDir(FixedGrid *grid, char *word, size_t x, size_t y, GridDifficulty gridDifficulty)
+int tryFitAllDir(FixedGrid *grid, char *word, size_t x, size_t y, GridDifficulty gridDifficulty, Direction *dir)
 {
     int base_dir = rand() % 8;
     for (size_t i = 0; i < 8; i++)
@@ -146,7 +146,10 @@ int tryFitAllDir(FixedGrid *grid, char *word, size_t x, size_t y, GridDifficulty
             continue;
 
         if (fitWordInThisDir(grid, word, x, y, current_dir) == 1)
+        {
+            *dir = current_dir;
             return 1;
+        }
     }
     return 0;
 }
@@ -156,7 +159,29 @@ char get_rand_letter()
     return rand() % 26 + 'A';
 }
 
-FixedGrid *genGrid(GridSize gridSize, char **words, int word_amount, GridDifficulty gridDifficulty)
+void freeFixedGrid(FixedGrid *grid)
+{
+    free(grid->grille);
+    grid->grille = NULL;
+    grid->height = 0;
+    grid->width = 0;
+}
+
+void freeGeneratedGrid(GeneratedGrid *generated)
+{
+    freeFixedGrid(generated->grid);
+    free(generated->grid);
+    generated->grid = NULL;
+    for (int i = 0; i < generated->word_amount; i++)
+    {
+        free(generated->words[i].word);
+    }
+    free(generated->words);
+    generated->words = NULL;
+    generated->word_amount = 0;
+}
+
+GeneratedGrid *genGrid(GridSize gridSize, char **words, int word_amount, GridDifficulty gridDifficulty)
 {
     srand(time(NULL)); // Initialization, should only be called once.
     /*int r = rand();  // Returns a pseudo-random integer between 0 and RAND_MAX.*/
@@ -165,6 +190,11 @@ FixedGrid *genGrid(GridSize gridSize, char **words, int word_amount, GridDifficu
     res->height = gridSize;
     res->width = gridSize;
     res->grille = calloc(gridSize * gridSize, sizeof(char));
+
+    GeneratedGrid *generated = calloc(1, sizeof(GeneratedGrid));
+    generated->grid = res;
+    generated->words = calloc(word_amount, sizeof(PlacedWord));
+    generated->word_amount = word_amount;
 
     for (size_t i = 0; i < word_amount; i++)
     {
@@ -178,8 +208,16 @@ FixedGrid *genGrid(GridSize gridSize, char **words, int word_amount, GridDifficu
             {
                 int pos_y = (y + y_start) % gridSize;
 
-                if (tryFitAllDir(res, words[i], pos_x, pos_y, gridDifficulty) == 1)
+                Direction dir;
+
+                if (tryFitAllDir(res, words[i], pos_x, pos_y, gridDifficulty, &dir) == 1)
                 {
+                    PlacedWord *placed = &generated->words[i];
+                    placed->word = calloc(strlen(words[i]) + 1, sizeof(char));
+                    strcpy(placed->word, words[i]);
+                    placed->x = pos_x;
+                    placed->y = pos_y;
+                    placed->direction = dir;
                     word_placed = 1;
                     break;
                 }
@@ -189,6 +227,8 @@ FixedGrid *genGrid(GridSize gridSize, char **words, int word_amount, GridDifficu
         }
         if (word_placed)
             continue;
+        freeGeneratedGrid(generated);
+        free(generated);
         return NULL;
     }
     for (size_t x = 0; x < gridSize; x++)
@@ -203,13 +243,5 @@ FixedGrid *genGrid(GridSize gridSize, char **words, int word_amount, GridDifficu
         
     }
     
-    return res;
-}
-
-void freeFixedGrid(FixedGrid *grid)
-{
-    free(grid->grille);
-    grid->grille = NULL;
-    grid->height = 0;
-    grid->width = 0;
+    return generated;
 }

@@ -4,9 +4,9 @@
 
 #include "grid-gen.h"
 
-FixedGrid *genGrid(GridSize gridSize, char **words, int word_amount,
-                   GridDifficulty gridDifficulty);
-void freeFixedGrid(FixedGrid *grid);
+GeneratedGrid *genGrid(GridSize gridSize, char **words, int word_amount,
+                       GridDifficulty gridDifficulty);
+void freeGeneratedGrid(GeneratedGrid *generated);
 
 static void print_grid(const FixedGrid *grid)
 {
@@ -16,6 +16,17 @@ static void print_grid(const FixedGrid *grid)
             printf("%c ", c ? c : '.');
         }
         printf("\n");
+    }
+}
+
+static void print_words(const GeneratedGrid *generated)
+{
+    static const char *names[8] = {"g", "d", "b", "h", "hg", "hd", "bg", "bd"};
+
+    for (int i = 0; i < generated->word_amount; i++) {
+        const PlacedWord *placed = &generated->words[i];
+        printf("  %-12s x=%d y=%d dir=%s\n", placed->word, placed->x,
+               placed->y, names[placed->direction]);
     }
 }
 
@@ -87,13 +98,17 @@ int main(int argc, char *argv[])
     printf("Grid %dx%d, difficulty %s, %d words\n\n", size, size,
            difficulty_name, word_amount);
 
-    FixedGrid *grid = genGrid(size, words, word_amount, difficulty);
-    if (grid == NULL || grid->grille == NULL) {
+    GeneratedGrid *generated = genGrid(size, words, word_amount, difficulty);
+    if (generated == NULL) {
         fprintf(stderr, "genGrid return NULL\n");
         return 1;
     }
+    FixedGrid *grid = generated->grid;
 
     print_grid(grid);
+
+    printf("\nWords:\n");
+    print_words(generated);
 
     printf("\nCheck: :\n");
     int found = 0;
@@ -108,7 +123,7 @@ int main(int argc, char *argv[])
     printf("\n%d / %d words placed, %d empty cases\n", found, word_amount,
            empty);
 
-    freeFixedGrid(grid);
-    free(grid);
+    freeGeneratedGrid(generated);
+    free(generated);
     return found == word_amount ? 0 : 1;
 }

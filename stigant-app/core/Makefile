@@ -29,7 +29,7 @@ solver: solver/solver.c solver/main.c solver/solver.h
 	$(CC) $(CFLAGS) solver/main.c solver/solver.c -o solver/solver
 
 grid_gen: grid-gen/main.c grid-gen/grid-gen.c grid-gen/grid-gen.h
-	$(CC) $(CFLAGS) grid-gen/main.c grid-gen/grid-gen.c -o grid_gen
+	$(CC) $(CFLAGS) -Isolver -Iinclude grid-gen/main.c grid-gen/grid-gen.c -o grid_gen
 
 nn: neural_network_app ocr_nn nxor
 

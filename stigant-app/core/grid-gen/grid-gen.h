@@ -21,4 +21,17 @@ typedef struct {
     int width;
 } FixedGrid;
 
+typedef struct {
+    char *word;
+    int x;
+    int y;
+    Direction direction;
+} PlacedWord;
+
+typedef struct {
+    FixedGrid *grid;
+    PlacedWord *words;
+    int word_amount;
+} GeneratedGrid;
+
 #endif
