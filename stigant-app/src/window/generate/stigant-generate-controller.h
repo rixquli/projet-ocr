@@ -6,3 +6,9 @@
 G_DECLARE_FINAL_TYPE(StigantGenerateController, stigant_generate_controller, STIGANT, GENERATE_CONTROLLER, GObject)
 
 StigantGenerateController *stigant_generate_controller_new(StigantGenerateModel *model);
+void stigant_generate_controller_update_title(StigantGenerateController *self,const char *title);
+
+void stigant_generate_controller_update_level(StigantGenerateController *self,int level);
+void stigant_generate_controller_update_size(StigantGenerateController *self,int size);
+int stigant_generate_controller_add_word(StigantGenerateController *self,const char* word);
+void stigant_generate_controller_remove_word(StigantGenerateController *self,const char* word);
