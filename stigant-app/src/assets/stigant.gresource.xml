@@ -42,5 +42,6 @@
     <file>icons/stigant-rotate-left.svg</file>
     <file>icons/stigant-rotate-right.svg</file>
     <file>icons/stigant-sliders.svg</file>
+    <file>icons/stigant-arrow-left.svg</file>
   </gresource>
 </gresources>

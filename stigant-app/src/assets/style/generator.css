@@ -194,16 +194,20 @@
   min-height: 54px;
   border-radius: 999px;
   font-family: monospace;
-  font-size: 24.3px;
+  font-size: 34px;
   font-weight: 500;
   color: @text;
   transition: background-color 400ms ease, color 400ms ease;
 }
 
+.stigant .letter-grid.medium label {
+  font-size: 38px;
+}
+
 .stigant .letter-grid.dense label {
   min-width: 43.2px;
   min-height: 43.2px;
-  font-size: 20.2px;
+  font-size: 34px;
 }
 
 .stigant .letter-grid.solved label {

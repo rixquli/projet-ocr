@@ -1,0 +1,7 @@
+# Font caches kept until exit (not real leaks).
+# These libs never call our code, so they can't hide our own leaks.
+leak:libfontconfig
+leak:libpango
+leak:libcairo
+leak:libfreetype
+leak:libharfbuzz

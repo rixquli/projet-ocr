@@ -1,7 +1,7 @@
 #include "stigant-solver-controller.h"
 #include "stigant-solver-model.h"
 
-#define UI "/org/stigant/App/ui/"
+
 
 struct _StigantSolverController
 {

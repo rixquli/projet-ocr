@@ -14,6 +14,8 @@ stigant_grid_builder_new (const char *cells, int size)
   gtk_widget_set_valign (grid, GTK_ALIGN_CENTER);
 
   gtk_style_context_add_class (ctx, "letter-grid");
+  if (size == 10)
+    gtk_style_context_add_class (ctx, "medium");
   if (size >= 14)
     gtk_style_context_add_class (ctx, "dense");
 

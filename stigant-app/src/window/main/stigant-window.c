@@ -4,7 +4,7 @@
 #include "window/solver/stigant-solver.h"
 #include "stigant-model.h"
 
-#define UI "/org/stigant/App/ui/"
+
 
 struct _StigantWindow
 {

@@ -1,6 +1,6 @@
 #include "stigant-model.h"
 
-#define UI "/org/stigant/App/ui/"
+
 
 G_DEFINE_ENUM_TYPE(StigantMode, stigant_mode,
                    G_DEFINE_ENUM_VALUE(STIGANT_MODE_GENERATE, "generate_mode"),

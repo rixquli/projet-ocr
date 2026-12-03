@@ -12,6 +12,8 @@ SRC = src/main.c \
 	  src/window/generate/stigant-generate.c \
 	  src/window/generate/stigant-generate-controller.c \
 	  src/window/generate/stigant-generate-model.c \
+	  src/window/generate/stigant-generate-view-onboarding.c \
+	  src/window/generate/stigant-generate-view-result.c \
 	  src/window/solver/stigant-solver.c \
 	  src/window/solver/stigant-solver-model.c \
 	  src/window/solver/stigant-solver-controller.c \
@@ -34,7 +36,14 @@ $(RES_C): $(RES_XML) $(RES_DEPS)
 run: stigant
 	./stigant
 
-clean:
-	rm -rf stigant $(dir $(RES_C))
+# Debug build with AddressSanitizer (leak report printed when the app closes)
+stigant-debug: $(SRC) $(HDR) $(RES_C)
+	$(CC) $(CFLAGS) -g -fsanitize=address $(SRC) $(RES_C) -o $@ $(LIBS)
 
-.PHONY: run clean
+debug: stigant-debug
+	LSAN_OPTIONS=suppressions=lsan.supp ./stigant-debug
+
+clean:
+	rm -rf stigant stigant-debug $(dir $(RES_C))
+
+.PHONY: run debug clean

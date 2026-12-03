@@ -4,6 +4,8 @@
 #define STIGANT_TYPE_WINDOW (stigant_window_get_type())
 G_DECLARE_FINAL_TYPE(StigantWindow, stigant_window, STIGANT, WINDOW, GtkApplicationWindow)
 
+#define UI "/org/stigant/App/ui/"
+
 StigantWindow *stigant_window_new(GtkApplication *app);
 GObject       *stigant_window_lookup(StigantWindow *self, const char *page, const char *id);
 void           on_generate_mode_clicked(GtkButton *button, gpointer user_data);

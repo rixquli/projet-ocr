@@ -13,10 +13,32 @@
         <property name="margin-bottom">54</property>
 
         <child>
-          <object class="GtkBox" id="grid_slot">
-            <property name="hexpand">True</property>
+          <object class="GtkBox">
+            <property name="orientation">vertical</property>
+            <property name="spacing">8</property>
             <property name="valign">start</property>
-            <style><class name="card"/><class name="paper"/></style>
+            <child>
+              <object class="GtkButton" id="back_btn">
+                <property name="halign">start</property>
+                <property name="hexpand">False</property>
+                <style><class name="pill"/><class name="light"/><class name="sm"/></style>
+                <child>
+                  <object class="GtkBox">
+                    <property name="spacing">11</property>
+                    <child><object class="GtkImage"><property name="resource">/org/stigant/App/icons/stigant-arrow-left.svg</property></object></child>
+                    <child><object class="GtkLabel"><property name="label">Créer une nouvelle grille</property></object></child>
+                  </object>
+                </child>
+              </object>
+            </child>
+
+            <child>
+              <object class="GtkBox" id="grid_slot">
+                <property name="hexpand">True</property>
+                <property name="valign">start</property>
+                <style><class name="card"/><class name="paper"/></style>
+              </object>
+            </child>
           </object>
         </child>
 
@@ -127,19 +149,6 @@
                             <property name="halign">center</property>
                             <child><object class="GtkImage"><property name="resource">/org/stigant/App/icons/stigant-shuffle.svg</property></object></child>
                             <child><object class="GtkLabel"><property name="label">Mélanger</property></object></child>
-                          </object>
-                        </child>
-                      </object>
-                    </child>
-                    <child>
-                      <object class="GtkButton">
-                        <style><class name="pill"/><class name="line"/></style>
-                        <child>
-                          <object class="GtkBox">
-                            <property name="spacing">12</property>
-                            <property name="halign">center</property>
-                            <child><object class="GtkImage"><property name="resource">/org/stigant/App/icons/stigant-print.svg</property></object></child>
-                            <child><object class="GtkLabel"><property name="label">Imprimer</property></object></child>
                           </object>
                         </child>
                       </object>

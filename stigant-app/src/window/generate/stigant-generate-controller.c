@@ -1,7 +1,7 @@
 #include "stigant-generate-controller.h"
 #include "stigant-generate-model.h"
 
-#define UI "/org/stigant/App/ui/"
+
 
 struct _StigantGenerateController
 {
@@ -48,6 +48,30 @@ int stigant_generate_controller_add_word(StigantGenerateController *self,const c
 
 void stigant_generate_controller_remove_word(StigantGenerateController *self,const char* word){
     stigant_generate_model_remove_word(self->model,word);
+}
+
+int stigant_generate_controller_on_generate_clicked(StigantGenerateController *self){
+
+    if (stigant_generate_model_get_nb_words(self->model) < 2)
+    {
+      return 0;
+    }
+
+    stigant_generate_model_print_data(self->model);
+
+
+    char * cells = stigant_generate_model_dup_cells(self->model);
+    stigant_generate_model_set_generate_grid(self->model,cells);
+    g_free(cells);
+
+
+    stigant_generate_model_set_step(self->model,STIGANT_GENERATE_RESULT);
+
+    return 1;
+}
+
+void stigant_generate_controller_on_back(StigantGenerateController *self){
+  stigant_generate_model_set_step(self->model,STIGANT_GENERATE_ONBORDING);
 }
 
 StigantGenerateController *

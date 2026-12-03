@@ -242,7 +242,7 @@
         </child>
 
         <child>
-          <object class="GtkRevealer" id="err_revealer">
+          <object class="GtkRevealer" id="err_less_than_2_words">
             <property name="transition-type">slide-down</property>
             <property name="transition-duration">300</property>
             <child>
@@ -252,6 +252,22 @@
                 <style><class name="err"/></style>
                 <child><object class="GtkImage"><property name="resource">/org/stigant/App/icons/stigant-alert.svg</property></object></child>
                 <child><object class="GtkLabel"><property name="label">Ajoute au moins 3 mots pour générer une grille</property></object></child>
+              </object>
+            </child>
+          </object>
+        </child>
+
+        <child>
+          <object class="GtkRevealer" id="err_words_too_long">
+            <property name="transition-type">slide-down</property>
+            <property name="transition-duration">300</property>
+            <child>
+              <object class="GtkBox">
+                <property name="spacing">14</property>
+                <property name="margin-top">14</property>
+                <style><class name="err"/></style>
+                <child><object class="GtkImage"><property name="resource">/org/stigant/App/icons/stigant-alert.svg</property></object></child>
+                <child><object class="GtkLabel"><property name="label">Impossible de générer un mot caché avec ces mots. Essayez des mots plus courts.</property></object></child>
               </object>
             </child>
           </object>

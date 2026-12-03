@@ -1,7 +1,7 @@
 #include "stigant-controller.h"
 #include "stigant-model.h"
 
-#define UI "/org/stigant/App/ui/"
+
 
 struct _StigantController
 {

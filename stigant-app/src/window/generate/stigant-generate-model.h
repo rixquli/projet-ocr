@@ -47,7 +47,11 @@ const char          *stigant_generate_model_get_title(StigantGenerateModel *self
 StigantGenerateLevel stigant_generate_model_get_level(StigantGenerateModel *self);
 StigantGenerateSize  stigant_generate_model_get_size(StigantGenerateModel *self);
 int                  stigant_generate_model_get_nb_words(StigantGenerateModel *self);
-char               **stigant_generate_model_dup_words(StigantGenerateModel *self); /* à libérer avec g_strfreev() */
+char               **stigant_generate_model_dup_words(StigantGenerateModel *self);
 void stigant_generate_model_print_data(StigantGenerateModel *self);
 StigantGenerateStep stigant_generate_model_get_step(StigantGenerateModel *self);
+int                  stigant_generate_model_get_grid_size(StigantGenerateModel *self);
+char                *stigant_generate_model_dup_cells(StigantGenerateModel *self);
+void stigant_generate_model_set_generate_grid(StigantGenerateModel *self, const char *generate_grid);
+char * stigant_generate_model_get_generate_grid(StigantGenerateModel *self);
 G_END_DECLS

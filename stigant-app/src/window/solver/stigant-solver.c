@@ -2,9 +2,6 @@
 #include "stigant-solver-controller.h"
 #include "stigant-solver.h"
 
-#define UI "/org/stigant/App/ui/"
-#define MAX_WORDS 20
-
 struct _StigantSolver
 {
 

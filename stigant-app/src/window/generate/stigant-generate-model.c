@@ -1,7 +1,7 @@
 #include "stigant-generate-model.h"
 #include "linked-list.h"
 
-#define UI "/org/stigant/App/ui/"
+
 
 G_DEFINE_ENUM_TYPE(StigantGenerateSize, stigant_generate_size,
                    G_DEFINE_ENUM_VALUE(STIGANT_GENERATE_SIZE_10, "stigant_generate_size_10"),
@@ -28,12 +28,15 @@ struct _StigantGenerateModel
   LinkedList *words;
   int nb_word;
   int max_words;
+
+  char * generate_grid;
 };
 
 enum
 {
   PROP_0,
   PROP_STEP,
+  PROP_GENERATE_GRID,
   PROP_TITLE,
   PROP_SIZE,
   PROP_LEVEL,
@@ -52,6 +55,7 @@ stigant_generate_model_finalize(GObject *object)
   StigantGenerateModel *self = STIGANT_GENERATE_MODEL(object);
 
   g_free(self->title);
+  g_free(self->generate_grid);
   linked_list_free(self->words);
 
   G_OBJECT_CLASS(stigant_generate_model_parent_class)->finalize(object); // let the parent free itself
@@ -71,6 +75,10 @@ stigant_generate_model_get_property(GObject    *object,
       g_value_set_string(value, self->title);
       break;
     
+    case PROP_GENERATE_GRID:
+      g_value_set_string(value, self->generate_grid);
+      break;
+
     case PROP_STEP:
       g_value_set_enum(value, self->step);
       break;
@@ -119,6 +127,10 @@ stigant_generate_model_set_property(GObject      *object,
       stigant_generate_model_set_step(self, g_value_get_enum(value));
       break;
 
+    case PROP_GENERATE_GRID:
+      stigant_generate_model_set_generate_grid(self, g_value_get_string(value));
+      break;
+
     case PROP_SIZE:
       stigant_generate_model_set_size(self, g_value_get_enum(value));
       break;
@@ -151,6 +163,11 @@ stigant_generate_model_class_init(StigantGenerateModelClass *klass)
   properties[PROP_TITLE] =
     g_param_spec_string("title", NULL, NULL,
                         "Mon mot Caché",
+                        G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
+  
+  properties[PROP_GENERATE_GRID] =
+    g_param_spec_string("generate-grid", NULL, NULL,
+                        NULL,
                         G_PARAM_READWRITE | G_PARAM_EXPLICIT_NOTIFY | G_PARAM_STATIC_STRINGS);
 
   properties[PROP_SIZE] =
@@ -194,6 +211,16 @@ stigant_generate_model_init(StigantGenerateModel *self)
   self->words     = linked_list_new((size_t)self->max_words);
 }
 
+void stigant_generate_model_set_generate_grid(StigantGenerateModel *self, const char *generate_grid){
+  g_return_if_fail(STIGANT_IS_GENERATE_MODEL(self));
+
+  if (g_set_str(&self->generate_grid, generate_grid))
+  {
+    g_debug("Generate Grid = %s", self->generate_grid);
+    g_object_notify_by_pspec(G_OBJECT(self), properties[PROP_GENERATE_GRID]);
+  }
+}
+
 void
 stigant_generate_model_set_title(StigantGenerateModel *self, const char *title)
 {
@@ -209,8 +236,9 @@ stigant_generate_model_set_title(StigantGenerateModel *self, const char *title)
 void 
 stigant_generate_model_set_step(StigantGenerateModel *self, StigantGenerateStep step){
   g_return_if_fail(STIGANT_IS_GENERATE_MODEL(self));
-  if (self->step == step)
+  if (self->step == step){
     return;
+  }
   self->step = step;
   g_debug("size = %d", self->step);
   g_object_notify_by_pspec(G_OBJECT(self), properties[PROP_STEP]);
@@ -312,6 +340,13 @@ stigant_generate_model_get_size(StigantGenerateModel *self)
   return self->size;
 }
 
+char *
+stigant_generate_model_get_generate_grid(StigantGenerateModel *self)
+{
+  g_return_val_if_fail(STIGANT_IS_GENERATE_MODEL(self), NULL);
+  return self->generate_grid;
+}
+
 int
 stigant_generate_model_get_nb_words(StigantGenerateModel *self)
 {
@@ -331,6 +366,38 @@ stigant_generate_model_dup_words(StigantGenerateModel *self)
   char **words = g_strv_builder_end(builder);
   g_strv_builder_unref(builder);
   return words;
+}
+
+int
+stigant_generate_model_get_grid_size(StigantGenerateModel *self)
+{
+  g_return_val_if_fail(STIGANT_IS_GENERATE_MODEL(self), 12);
+
+  switch (self->size)
+    {
+    case STIGANT_GENERATE_SIZE_10: return 10;
+    case STIGANT_GENERATE_SIZE_12: return 12;
+    case STIGANT_GENERATE_SIZE_15: return 15;
+    default:                       return 12;
+    }
+}
+
+char *
+stigant_generate_model_dup_cells(StigantGenerateModel *self)
+{
+  g_return_val_if_fail(STIGANT_IS_GENERATE_MODEL(self), NULL);
+
+  int   size  = stigant_generate_model_get_grid_size(self);
+  int   n     = size * size;
+  char *cells = g_malloc(n + 1);
+
+  g_usleep(1500000); // TO remove
+
+  for (int i = 0; i < n; i++)
+    cells[i] = 'A' + g_random_int_range(0, 26);
+  cells[n] = '\0';
+
+  return cells;
 }
 
 void

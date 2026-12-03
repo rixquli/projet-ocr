@@ -12,3 +12,5 @@ void stigant_generate_controller_update_level(StigantGenerateController *self,in
 void stigant_generate_controller_update_size(StigantGenerateController *self,int size);
 int stigant_generate_controller_add_word(StigantGenerateController *self,const char* word);
 void stigant_generate_controller_remove_word(StigantGenerateController *self,const char* word);
+int stigant_generate_controller_on_generate_clicked(StigantGenerateController *self);
+void stigant_generate_controller_on_back(StigantGenerateController *self);
