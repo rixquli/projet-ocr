@@ -28,6 +28,9 @@ export_pdf: export/main.c export/export.c export/export.h
 solver: solver/solver.c solver/main.c solver/solver.h
 	$(CC) $(CFLAGS) solver/main.c solver/solver.c -o solver/solver
 
+grid_gen: grid-gen/main.c grid-gen/grid-gen.c grid-gen/grid-gen.h
+	$(CC) $(CFLAGS) -Isolver -Iinclude grid-gen/main.c grid-gen/grid-gen.c -o grid_gen
+
 nn: neural_network_app ocr_nn nxor
 
 neural_network/csv.o: neural_network/csv.c include/csv.h include/config.h
@@ -43,6 +46,6 @@ nxor: neural_network/nxor.c
 	$(CC) $(NN_CFLAGS) $< -o $@ $(NN_LDLIBS)
 
 clean:
-	rm -f $(OBJECTS) ocr export_pdf solver/solver neural_network/csv.o neural_network_app ocr_nn nxor
+	rm -f $(OBJECTS) ocr export_pdf solver/solver neural_network/csv.o neural_network_app ocr_nn nxor grid_gen
 
 .PHONY: all clean solver nn

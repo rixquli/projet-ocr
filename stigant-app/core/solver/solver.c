@@ -170,10 +170,6 @@ Solution *get_solution(Grid *grid, float (*word)[OUTPUT_DIM], int word_size)
 
 void freeGrid(Grid *grid)
 {
-    for (int i = 0; i < grid->height; i++)
-    {
-        free(grid->grille[i]);
-    }
     free(grid->grille);
     grid->grille = NULL;
     grid->height = 0;
