@@ -34,4 +34,7 @@ typedef struct {
     int word_amount;
 } GeneratedGrid;
 
+GeneratedGrid *genGrid(GridSize gridSize, char **words, int word_amount, GridDifficulty gridDifficulty);
+void freeGeneratedGrid(GeneratedGrid *generated);
+
 #endif

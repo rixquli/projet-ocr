@@ -156,30 +156,6 @@
   border-radius: 999px;
 }
 
-.stigant .stats {
-  border: 1px solid @line;
-  border-radius: 18.9px;
-}
-
-.stigant .stat {
-  padding: 16.2px 18.9px;
-}
-
-.stigant .stat.bordered {
-  border-left: 1px solid @line;
-}
-
-.stigant .stat-value {
-  font-family: monospace;
-  font-size: 24.3px;
-  font-weight: 500;
-}
-
-.stigant .stat-label {
-  font-size: 16.9px;
-  color: @muted;
-}
-
 .stigant .side-actions {
   padding-top: 24.3px;
   border-top: 1px solid @line;

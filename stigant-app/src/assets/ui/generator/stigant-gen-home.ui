@@ -285,7 +285,23 @@
             </child>
             <child>
               <object class="GtkButton" id="gen_btn">
-                <property name="label">Générer</property>
+                <child>
+                    <object class="GtkBox">
+                        <property name="spacing">8</property>
+
+                        <child>
+                            <object class="GtkSpinner" id="generate_spinner">
+                                <property name="no-show-all">True</property>
+                            </object>
+                        </child>
+
+                        <child>
+                            <object class="GtkLabel">
+                                <property name="label">Générer</property>
+                            </object>
+                        </child>
+                    </object>
+                </child>
                 <style><class name="pill"/><class name="dark"/></style>
               </object>
             </child>

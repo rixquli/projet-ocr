@@ -11,6 +11,9 @@ void stigant_generate_setup_onboarding(StigantGenerate *self);
 
 gboolean nb_words_to_remain_text(GBinding *binding, const GValue *from, GValue *to, gpointer user_data);
 gboolean level_to_text(GBinding *binding, const GValue *from, GValue *to, gpointer user_data);
+gboolean state_is_loading(GBinding *binding, const GValue *from, GValue *to, gpointer user_data);
+gboolean state_is_not_loading(GBinding *binding, const GValue *from, GValue *to, gpointer user_data);
+gboolean state_is_error(GBinding *binding, const GValue *from, GValue *to, gpointer user_data);
 
 GList   *get_word_chips(StigantGenerate *self);
 gboolean has_word(StigantGenerate *self, const char *word);

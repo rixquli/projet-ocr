@@ -90,6 +90,25 @@ void stigant_generate_setup_onboarding(StigantGenerate *self)
         "clicked",
         G_CALLBACK(on_generate_clicked),
         self);
+
+    // Generation state : spinner + button + error message follow the model
+    GObject *spinner = stigant_generate_lookup(self, "gen_home", "generate_spinner");
+    g_object_bind_property_full(stigant_generate_get_model(self), "state",
+                                spinner, "active",
+                                G_BINDING_SYNC_CREATE,
+                                state_is_loading, NULL, NULL, NULL);
+    g_object_bind_property_full(stigant_generate_get_model(self), "state",
+                                spinner, "visible",
+                                G_BINDING_SYNC_CREATE,
+                                state_is_loading, NULL, NULL, NULL);
+    g_object_bind_property_full(stigant_generate_get_model(self), "state",
+                                stigant_generate_lookup(self, "gen_home", "gen_btn"), "sensitive",
+                                G_BINDING_SYNC_CREATE,
+                                state_is_not_loading, NULL, NULL, NULL);
+    g_object_bind_property_full(stigant_generate_get_model(self), "state",
+                                stigant_generate_lookup(self, "gen_home", "err_words_too_long"), "reveal-child",
+                                G_BINDING_SYNC_CREATE,
+                                state_is_error, NULL, NULL, NULL);
 }
 
 // Fucntion that converte data to text for explanation
@@ -248,6 +267,28 @@ void on_change_size(GtkRadioButton *button, gpointer user_data)
     stigant_generate_controller_update_size(stigant_generate_get_controller(self), size);
 }
 
+// GENERATION STATE -> widgets (used by the bindings)
+gboolean
+state_is_loading(GBinding *binding, const GValue *from, GValue *to, gpointer user_data)
+{
+    g_value_set_boolean(to, g_value_get_enum(from) == STIGANT_GENERATE_STATE_LOADING);
+    return TRUE;
+}
+
+gboolean
+state_is_not_loading(GBinding *binding, const GValue *from, GValue *to, gpointer user_data)
+{
+    g_value_set_boolean(to, g_value_get_enum(from) != STIGANT_GENERATE_STATE_LOADING);
+    return TRUE;
+}
+
+gboolean
+state_is_error(GBinding *binding, const GValue *from, GValue *to, gpointer user_data)
+{
+    g_value_set_boolean(to, g_value_get_enum(from) == STIGANT_GENERATE_STATE_ERROR);
+    return TRUE;
+}
+
 // BUTTON GENERATE VIEW
 void on_generate_clicked(GtkButton *button, gpointer user_data)
 {
@@ -259,8 +300,4 @@ void on_generate_clicked(GtkButton *button, gpointer user_data)
     gtk_revealer_set_reveal_child(
         GTK_REVEALER(stigant_generate_lookup(self, "gen_home", "err_less_than_2_words")),
         res == 0);
-
-    gtk_revealer_set_reveal_child(
-        GTK_REVEALER(stigant_generate_lookup(self, "gen_home", "err_words_too_long")),
-        res == -1);
 }

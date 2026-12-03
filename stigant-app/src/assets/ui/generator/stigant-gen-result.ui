@@ -72,39 +72,6 @@
               </object>
             </child>
 
-            <!-- Stats -->
-            <child>
-              <object class="GtkBox">
-                <property name="homogeneous">True</property>
-                <property name="margin-top">24</property>
-                <style><class name="stats"/></style>
-                <child>
-                  <object class="GtkBox">
-                    <property name="orientation">vertical</property>
-                    <style><class name="stat"/></style>
-                    <child><object class="GtkLabel" id="stat_words"><property name="label">0</property><property name="xalign">0</property><style><class name="stat-value"/></style></object></child>
-                    <child><object class="GtkLabel"><property name="label">mots</property><property name="xalign">0</property><style><class name="stat-label"/></style></object></child>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkBox">
-                    <property name="orientation">vertical</property>
-                    <style><class name="stat"/><class name="bordered"/></style>
-                    <child><object class="GtkLabel" id="stat_cells"><property name="label">144</property><property name="xalign">0</property><style><class name="stat-value"/></style></object></child>
-                    <child><object class="GtkLabel"><property name="label">cases</property><property name="xalign">0</property><style><class name="stat-label"/></style></object></child>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkBox">
-                    <property name="orientation">vertical</property>
-                    <style><class name="stat"/><class name="bordered"/></style>
-                    <child><object class="GtkLabel" id="stat_dirs"><property name="label">4</property><property name="xalign">0</property><style><class name="stat-value"/></style></object></child>
-                    <child><object class="GtkLabel"><property name="label">sens</property><property name="xalign">0</property><style><class name="stat-label"/></style></object></child>
-                  </object>
-                </child>
-              </object>
-            </child>
-
             <!-- Actions -->
             <child>
               <object class="GtkBox">
@@ -141,7 +108,7 @@
                     <property name="homogeneous">True</property>
                     <property name="margin-top">11</property>
                     <child>
-                      <object class="GtkButton">
+                      <object class="GtkButton" id="shuffle_btn">
                         <style><class name="pill"/><class name="line"/></style>
                         <child>
                           <object class="GtkBox">

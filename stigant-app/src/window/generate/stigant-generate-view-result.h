@@ -10,5 +10,7 @@
 void stigant_generate_setup_result(StigantGenerate *self);
 void on_back_clicked(GtkButton *button, gpointer user_data);
 void on_stigant_generate_grid_changed(GObject *object, GParamSpec *pspec, gpointer user_data);
+void on_shuffle_clicked(GtkButton *button, gpointer user_data);
+void on_solutions_toggled(GObject *object, GParamSpec *pspec, gpointer user_data);
 
 #endif
