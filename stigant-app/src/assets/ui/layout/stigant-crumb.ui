@@ -24,12 +24,6 @@
         <property name="spacing">11</property>
         <style><class name="file"/></style>
         <child>
-          <object class="GtkImage" id="thumb">
-            <property name="no-show-all">True</property>
-            <style><class name="thumb"/></style>
-          </object>
-        </child>
-        <child>
           <object class="GtkLabel" id="name_label">
             <property name="label">grille.jpg</property>
             <property name="ellipsize">end</property>
@@ -40,22 +34,7 @@
     </child>
 
     <child>
-      <object class="GtkLabel" id="meta_label">
-        <property name="no-show-all">True</property>
-        <style><class name="meta"/></style>
-      </object>
-    </child>
-
-    <child>
-      <object class="GtkButton">
-        <property name="tooltip-text">Plus</property>
-        <style><class name="x"/></style>
-        <child><object class="GtkImage"><property name="resource">/org/stigant/App/icons/stigant-dots.svg</property></object></child>
-      </object>
-    </child>
-
-    <child>
-      <object class="GtkButton">
+      <object class="GtkButton" id="close_btn">
         <property name="tooltip-text">Fermer</property>
         <style><class name="x"/></style>
         <child><object class="GtkImage"><property name="resource">/org/stigant/App/icons/stigant-close.svg</property></object></child>

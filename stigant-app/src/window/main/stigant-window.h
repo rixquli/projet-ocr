@@ -13,3 +13,5 @@ void           on_solve_mode_clicked(GtkButton *button, gpointer user_data);
 void           on_stigant_mode_changed(GObject *object, GParamSpec *pspec, gpointer user_data);
 void           stigant_window_setup_header_stack(StigantWindow *self, GtkBuilder *builder);
 void           stigant_window_setup_content_stack(StigantWindow *self, GtkBuilder *builder);
+void           on_solver_step_changed_header(GObject *object, GParamSpec *pspec, gpointer user_data);
+void           on_crumb_close_clicked(GtkButton *button, gpointer user_data);

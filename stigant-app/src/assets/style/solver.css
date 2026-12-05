@@ -20,32 +20,6 @@
   border: 1px dashed @line2;
   background-image: repeating-linear-gradient(-45deg,
       #ffffff 0px, #ffffff 27px, @soft 27px, @soft 54px);
-  transition: border-color 250ms ease, background-color 250ms ease;
-}
-
-.stigant .drop.over {
-  border: 1px solid @text;
-  background-image: none;
-  background-color: @soft;
-}
-
-.stigant .drop-ico {
-  min-width: 64.8px;
-  min-height: 64.8px;
-  border-radius: 18.9px;
-  background-color: #ffffff;
-  border: 1px solid @line2;
-  transition: background-color 300ms ease, border-color 300ms ease;
-}
-
-.stigant .drop.over .drop-ico {
-  background-color: @dark;
-  border-color: @dark;
-}
-
-.stigant .drop-title {
-  font-weight: 500;
-  font-size: 21.6px;
 }
 
 .stigant .drop-sub {
@@ -63,12 +37,6 @@
   border-radius: 27px;
   background-color: @soft;
   border: 1px solid transparent;
-  transition: background-color 600ms ease, border-color 600ms ease;
-}
-
-.stigant .stage.digitize {
-  background-color: #ffffff;
-  border-color: @line;
 }
 
 .stigant .abar {
@@ -82,12 +50,6 @@
 .stigant .orb {
   min-width: 59.4px;
   min-height: 59.4px;
-}
-
-.stigant .orb spinner {
-  min-width: 29.7px;
-  min-height: 29.7px;
-  color: @text;
 }
 
 .stigant .ok-dot {
@@ -116,40 +78,11 @@
   color: @text2;
 }
 
-@keyframes pulse {
-  0% {
-    color: @text;
-  }
-
-  50% {
-    color: @faint;
-  }
-
-  100% {
-    color: @text;
-  }
-}
-
-.stigant .ab-title.running {
-  animation: pulse 1600ms ease-in-out infinite;
-}
-
 .stigant separator.ab-sep {
   min-width: 1px;
   min-height: 35.1px;
   margin: 0 5.4px;
   background-color: @line;
-}
-
-.stigant .count {
-  min-height: 59.4px;
-  min-width: 37.8px;
-  padding: 0 18.9px;
-  border-radius: 999px;
-  background-color: @soft;
-  font-family: monospace;
-  font-size: 17.6px;
-  color: @text2;
 }
 
 .stigant scale.dial trough {

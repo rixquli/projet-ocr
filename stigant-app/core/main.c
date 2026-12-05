@@ -1,6 +1,8 @@
 #include "image.h"
+#include "image_io.h"
 #include "preprocessing.h"
 #include "segment.h"
+#include "segment_save.h"
 
 #include <SDL.h>
 #include <SDL_image.h>
@@ -126,7 +128,17 @@ static int segment(const Image *image, const Options *options,
         letter_grid_free(letters);
     }
     if (ok && options->components)
-        ok = segment_components(image, options->area, directory);
+    {
+        ComponentList *components = segment_components(image, options->area);
+        ok = components != NULL;
+        if (ok)
+        {
+            printf("Saved %zu components (check them visually).\n",
+                   components->count);
+            ok = component_list_save(components, directory);
+        }
+        component_list_free(components);
+    }
     return ok;
 }
 
@@ -151,15 +163,20 @@ int main(int argc, char **argv)
         fprintf(stderr, "Cannot load %s: %s\n", argv[1], IMG_GetError());
     else
     {
-        char path[1024];
-        int length = snprintf(path, sizeof(path), "%s/gray.png", argv[2]);
         double angle = 0;
         Image *image = NULL;
-        if (length > 0 && (size_t)length < sizeof(path) &&
-            image_save(gray, path))
-            image = preprocess(gray, &options.preprocess, argv[2], &angle);
-        else
-            fprintf(stderr, "Cannot save gray.png\n");
+        PreprocessSteps steps = {NULL, NULL};
+        if (image_save_in(gray, argv[2], "gray.png"))
+            image = preprocess(gray, &options.preprocess, &steps, &angle);
+        // The steps are saved here: preprocess only computes them
+        if (image && (!image_save_in(steps.contrast, argv[2], "contrast.png") ||
+                      !image_save_in(steps.binary, argv[2], "binary.png") ||
+                      !image_save_in(image, argv[2], "rotated.png")))
+        {
+            image_free(image);
+            image = NULL;
+        }
+        preprocess_steps_free(&steps);
         if (image)
         {
             printf("Rotation: %.1f degrees\n", angle);

@@ -2,7 +2,6 @@
 
 #include <math.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
 
 #define SAUVOLA_K 0.2
@@ -171,20 +170,22 @@ int image_sauvola(Image *image, int window, double k)
     return 1;
 }
 
-static int save_step(const Image *image, const char *directory,
-                     const char *name)
+// Keeps a copy of the step
+static int keep_step(const Image *image, PreprocessSteps *steps, Image **slot)
 {
-    if (!directory)
+    if (!steps)
         return 1;
-    char path[1024];
-    int length = snprintf(path, sizeof(path), "%s/%s", directory, name);
-    if (length <= 0 || (size_t)length >= sizeof(path) ||
-        !image_save(image, path))
-    {
-        fprintf(stderr, "Cannot save %s\n", name);
-        return 0;
-    }
-    return 1;
+    *slot = image_clone(image);
+    return *slot != NULL;
+}
+
+void preprocess_steps_free(PreprocessSteps *steps)
+{
+    if (!steps)
+        return;
+    image_free(steps->contrast);
+    image_free(steps->binary);
+    steps->contrast = steps->binary = NULL;
 }
 
 static int binarize(Image *image, const PreprocessOptions *options)
@@ -205,20 +206,24 @@ static int binarize(Image *image, const PreprocessOptions *options)
 }
 
 Image *preprocess(const Image *gray, const PreprocessOptions *options,
-                  const char *debug_dir, double *angle)
+                  PreprocessSteps *steps, double *angle)
 {
+    if (steps)
+        steps->contrast = steps->binary = NULL;
+
     Image *image = options->median ? image_median(gray) : image_clone(gray);
     if (!image)
         return NULL;
     image_stretch_contrast(image);
 
     size_t speck = (size_t)image->width * image->height / 20000;
-    if (!save_step(image, debug_dir, "contrast.png") ||
+    if (!keep_step(image, steps, steps ? &steps->contrast : NULL) ||
         !binarize(image, options) ||
         !image_remove_small(image, speck < 4 ? 4 : speck) ||
-        !save_step(image, debug_dir, "binary.png"))
+        !keep_step(image, steps, steps ? &steps->binary : NULL))
     {
         image_free(image);
+        preprocess_steps_free(steps);
         return NULL;
     }
 
@@ -230,10 +235,7 @@ Image *preprocess(const Image *gray, const PreprocessOptions *options,
 
     Image *rotated = image_rotate(image, degrees);
     image_free(image);
-    if (rotated && !save_step(rotated, debug_dir, "rotated.png"))
-    {
-        image_free(rotated);
-        return NULL;
-    }
+    if (!rotated)
+        preprocess_steps_free(steps);
     return rotated;
 }

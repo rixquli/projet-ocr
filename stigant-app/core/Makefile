@@ -4,10 +4,12 @@ MODULES = image preprocessing segmentation
 CPPFLAGS = $(addprefix -I,$(MODULES)) \
            $(shell pkg-config --cflags sdl2 SDL2_image)
 LDLIBS = $(shell pkg-config --libs sdl2 SDL2_image) -lm
-OBJECTS = main.o image/image.o image/components.o \
+OBJECTS = main.o image/image.o image/image_io.o image/components.o \
           preprocessing/preprocessing.o preprocessing/rotation.o \
-          segmentation/segment.o segmentation/words.o
-HEADERS = image/image.h preprocessing/preprocessing.h segmentation/segment.h
+          segmentation/segment.o segmentation/words.o \
+          segmentation/segment_save.o
+HEADERS = image/image.h image/image_io.h preprocessing/preprocessing.h \
+          segmentation/segment.h segmentation/segment_save.h
 
 # Neural network: no SDL, and no -std=c11 because csv.c uses POSIX getline
 NN_CFLAGS = -Wall -Wextra -fsanitize=address -O3 -Iinclude

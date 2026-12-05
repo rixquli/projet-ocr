@@ -93,22 +93,6 @@ Image *image_letter(const Image *image, int x, int y, int width, int height)
     return output;
 }
 
-// Saves a letter from the image as PNG -> returns 1 on success
-static int write_letter(const Image *image, Rect box, const char *directory,
-                        const char *name)
-{
-    Image *letter = image_letter(image, box.x, box.y, box.width, box.height);
-    if (!letter)
-        return 0;
-
-    char path[1024];
-    int length = snprintf(path, sizeof(path), "%s/%s.png", directory, name);
-    int ok = length > 0 && (size_t)length < sizeof(path) &&
-             image_save(letter, path);
-    image_free(letter);
-    return ok;
-}
-
 // Frees the memory used by a LetterGrid
 void letter_grid_free(LetterGrid *grid)
 {
@@ -187,26 +171,6 @@ LetterGrid *segment_grid(const Image *image)
     return grid;
 }
 
-// Saves the letters of the grid as PNG -> returns 1 on success
-int letter_grid_save(const LetterGrid *grid, const char *directory)
-{
-    for (int row = 0; row < grid->rows; row++)
-        for (int col = 0; col < grid->columns; col++)
-        {
-            char path[1024];
-            int length = snprintf(path, sizeof(path),
-                                  "%s/grid_%03d_%03d.png",
-                                  directory, row, col);
-            if (length < 0 || (size_t)length >= sizeof(path) ||
-                !image_save(grid->letters[row][col], path))
-            {
-                fprintf(stderr, "Could not save cell (%d, %d).\n", row, col);
-                return 0;
-            }
-        }
-    return 1;
-}
-
 // Compares two components for sorting by top-left corner
 static int compare_boxes(const void *a, const void *b)
 {
@@ -217,13 +181,24 @@ static int compare_boxes(const void *a, const void *b)
     return left->x < right->x ? -1 : left->x > right->x;
 }
 
-// Saves the components of an area as letters -> returns 1 on success
-int segment_components(const Image *image, Rect area, const char *directory)
+void component_list_free(ComponentList *list)
+{
+    if (!list)
+        return;
+    for (size_t i = 0; i < list->count; i++)
+        image_free(list->items[i].letter);
+    free(list->items);
+    free(list);
+}
+
+// Cuts the components of an area into letters, sorted by top-left corner
+// -> returns NULL on failure or if there is no letter
+ComponentList *segment_components(const Image *image, Rect area)
 {
     Component *components;
     size_t count;
     if (!image_components(image, area, &components, &count))
-        return 0;
+        return NULL;
 
     size_t kept = 0;
     for (size_t i = 0; i < count; i++)
@@ -234,17 +209,27 @@ int segment_components(const Image *image, Rect area, const char *directory)
     }
     qsort(components, kept, sizeof(*components), compare_boxes);
 
-    int ok = 1;
-    for (size_t i = 0; i < kept; i++)
+    ComponentList *list = calloc(1, sizeof(*list));
+    int ok = list && kept > 0;
+    if (ok)
+    {
+        list->items = calloc(kept, sizeof(*list->items));
+        ok = list->items != NULL;
+    }
+    for (size_t i = 0; ok && i < kept; i++)
     {
         Rect box = components[i].box;
-        char name[64];
-        snprintf(name, sizeof(name), "component_%04zu_x%d_y%d", i,
-                 box.x, box.y);
-        if (!write_letter(image, box, directory, name))
-            ok = 0;
+        Image *letter = image_letter(image, box.x, box.y, box.width,
+                                     box.height);
+        ok = letter != NULL;
+        if (ok)
+            list->items[list->count++] = (ComponentLetter){box, letter};
     }
-    printf("Saved %zu components (check them visually).\n", kept);
     free(components);
-    return ok && kept > 0;
+    if (!ok)
+    {
+        component_list_free(list);
+        return NULL;
+    }
+    return list;
 }

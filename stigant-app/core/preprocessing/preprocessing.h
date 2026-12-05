@@ -30,8 +30,18 @@ double image_find_rotation(const Image *image, double from, double to,
                            double step);
 double image_find_skew(const Image *image);
 
+// Intermediate images, to look at them (the caller frees them)
+typedef struct
+{
+    Image *contrast; // after contrast stretch
+    Image *binary;   // black and white, before rotation
+} PreprocessSteps;
+
+void preprocess_steps_free(PreprocessSteps *steps);
+
 // Gray image -> black and white image ready for segmentation
+// steps can be NULL. When given, it receives copies of the intermediate images.
 Image *preprocess(const Image *gray, const PreprocessOptions *options,
-                  const char *debug_dir, double *angle);
+                  PreprocessSteps *steps, double *angle);
 
 #endif

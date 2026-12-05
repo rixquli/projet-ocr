@@ -17,7 +17,9 @@
             <property name="transition-type">crossfade</property>
             <property name="transition-duration">700</property>
             <child>
-              <object class="GtkImage" id="photo">
+              <object class="GtkDrawingArea" id="photo">
+                <property name="hexpand">True</property>
+                <property name="vexpand">True</property>
                 <property name="margin">27</property>
                 <property name="margin-bottom">124</property>
               </object>
@@ -28,6 +30,17 @@
                 <property name="halign">center</property>
                 <property name="valign">center</property>
                 <property name="margin-bottom">103</property>
+                <property name="spacing">64</property>
+                <child>
+                  <object class="GtkBox" id="grid_slot"/>
+                </child>
+                <child>
+                  <object class="GtkBox" id="words_box">
+                    <property name="orientation">vertical</property>
+                    <property name="valign">center</property>
+                    <property name="spacing">8</property>
+                  </object>
+                </child>
               </object>
               <packing><property name="name">board</property></packing>
             </child>
@@ -66,11 +79,10 @@
                     <property name="hexpand">True</property>
                     <style><class name="ab-txt"/></style>
                     <child><object class="GtkLabel"><property name="label">Prête à analyser</property><property name="xalign">0</property><style><class name="ab-title"/></style></object></child>
-                    <child><object class="GtkLabel"><property name="label">6 étapes · environ 5 secondes</property><property name="xalign">0</property><style><class name="ab-sub"/></style></object></child>
                   </object>
                 </child>
                 <child>
-                  <object class="GtkButton">
+                  <object class="GtkButton" id="start_btn">
                     <style><class name="pill"/><class name="dark"/></style>
                     <child>
                       <object class="GtkBox">
@@ -85,37 +97,6 @@
               <packing><property name="name">idle</property></packing>
             </child>
 
-            <child>
-              <object class="GtkBox">
-                <property name="spacing">11</property>
-                <child>
-                  <object class="GtkBox">
-                    <property name="valign">center</property>
-                    <style><class name="orb"/></style>
-                    <child><object class="GtkSpinner"><property name="active">True</property><property name="hexpand">True</property></object></child>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkBox">
-                    <property name="orientation">vertical</property>
-                    <property name="valign">center</property>
-                    <property name="hexpand">True</property>
-                    <property name="width-request">310</property>
-                    <style><class name="ab-txt"/></style>
-                    <child><object class="GtkLabel" id="run_label"><property name="label">Détection de l'orientation</property><property name="xalign">0</property><style><class name="ab-title"/><class name="running"/></style></object></child>
-                    <child><object class="GtkLabel" id="run_next"><property name="label">Ensuite : Redressement</property><property name="xalign">0</property><style><class name="ab-sub"/></style></object></child>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkLabel" id="run_count">
-                    <property name="label">&lt;b&gt;2&lt;/b&gt;/6</property>
-                    <property name="use-markup">True</property>
-                    <style><class name="count"/></style>
-                  </object>
-                </child>
-              </object>
-              <packing><property name="name">run</property></packing>
-            </child>
 
             <child>
               <object class="GtkBox">
@@ -146,7 +127,6 @@
                         <property name="spacing">5</property>
                         <child><object class="GtkLabel"><property name="label">angle</property><style><class name="ab-sub"/></style></object></child>
                         <child><object class="GtkLabel" id="angle_label"><property name="label">0,0°</property><style><class name="ab-sub"/><class name="mono"/></style></object></child>
-                        <child><object class="GtkLabel"><property name="label">· étape 3/6</property><style><class name="ab-sub"/></style></object></child>
                       </object>
                     </child>
                   </object>
@@ -160,7 +140,7 @@
                       <object class="GtkBox">
                         <property name="spacing">3</property>
                         <child>
-                          <object class="GtkButton">
+                          <object class="GtkButton" id="rotate_left_btn">
                             <property name="tooltip-text">−90°</property>
                             <style><class name="chip"/><class name="round"/></style>
                             <child><object class="GtkImage"><property name="resource">/org/stigant/App/icons/stigant-rotate-left.svg</property></object></child>
@@ -176,7 +156,7 @@
                           </object>
                         </child>
                         <child>
-                          <object class="GtkButton">
+                          <object class="GtkButton" id="rotate_right_btn">
                             <property name="tooltip-text">+90°</property>
                             <style><class name="chip"/><class name="round"/></style>
                             <child><object class="GtkImage"><property name="resource">/org/stigant/App/icons/stigant-rotate-right.svg</property></object></child>
@@ -190,7 +170,7 @@
                 <child><object class="GtkSeparator"><property name="orientation">vertical</property><style><class name="ab-sep"/></style></object></child>
 
                 <child>
-                  <object class="GtkButton">
+                  <object class="GtkButton" id="auto_btn">
                     <style><class name="chip"/><class name="auto"/></style>
                     <child>
                       <object class="GtkBox">
@@ -214,13 +194,12 @@
                   </object>
                 </child>
                 <child>
-                  <object class="GtkButton">
+                  <object class="GtkButton" id="continue_btn">
                     <style><class name="pill"/><class name="dark"/></style>
                     <child>
                       <object class="GtkBox">
                         <property name="spacing">12</property>
                         <child><object class="GtkLabel"><property name="label">Continuer</property></object></child>
-                        <child><object class="GtkLabel"><property name="label">↵</property><style><class name="kbd"/></style></object></child>
                       </object>
                     </child>
                   </object>
@@ -254,7 +233,6 @@
                     <property name="hexpand">True</property>
                     <style><class name="ab-txt"/></style>
                     <child><object class="GtkLabel" id="done_title"><property name="label">10 mots trouvés</property><property name="xalign">0</property><style><class name="ab-title"/></style></object></child>
-                    <child><object class="GtkLabel" id="done_sub"><property name="label">Analyse terminée en 4,8 s</property><property name="xalign">0</property><style><class name="ab-sub"/></style></object></child>
                   </object>
                 </child>
                 <child><object class="GtkSeparator"><property name="orientation">vertical</property><style><class name="ab-sep"/></style></object></child>
@@ -272,21 +250,14 @@
                   </object>
                 </child>
                 <child>
-                  <object class="GtkButton">
-                    <property name="tooltip-text">Copier la liste</property>
-                    <style><class name="chip"/><class name="round"/></style>
-                    <child><object class="GtkImage"><property name="resource">/org/stigant/App/icons/stigant-copy.svg</property></object></child>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkButton">
+                  <object class="GtkButton" id="export_btn">
                     <property name="tooltip-text">Exporter</property>
                     <style><class name="chip"/><class name="round"/></style>
                     <child><object class="GtkImage"><property name="resource">/org/stigant/App/icons/stigant-download.svg</property></object></child>
                   </object>
                 </child>
                 <child>
-                  <object class="GtkButton">
+                  <object class="GtkButton" id="new_btn">
                     <style><class name="pill"/><class name="dark"/></style>
                     <child>
                       <object class="GtkBox">

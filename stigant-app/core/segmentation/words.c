@@ -1,6 +1,5 @@
 #include "segment.h"
 
-#include <stdio.h>
 #include <stdlib.h>
 
 typedef struct
@@ -179,22 +178,3 @@ WordList *segment_word_list(const Image *image, Rect grid)
     return list;
 }
 
-// Saves the letters of the list as PNG -> returns 1 on success
-int word_list_save(const WordList *list, const char *directory)
-{
-    for (int i = 0; i < list->count; i++)
-        for (int j = 0; j < list->words[i].length; j++)
-        {
-            char path[1024];
-            int length = snprintf(path, sizeof(path),
-                                  "%s/word_%03d_%02d.png", directory, i, j);
-            if (length < 0 || (size_t)length >= sizeof(path) ||
-                !image_save(list->words[i].letters[j], path))
-            {
-                fprintf(stderr, "Could not save word %d letter %d.\n",
-                        i, j);
-                return 0;
-            }
-        }
-    return 1;
-}

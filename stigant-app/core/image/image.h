@@ -28,8 +28,7 @@ typedef struct
 Image *image_create(int width, int height);
 void image_free(Image *image);
 Image *image_clone(const Image *image);
-Image *image_load(const char *path);
-int image_save(const Image *image, const char *path);
+// image_load / image_save are in image_io.h (needs SDL)
 
 int image_contains(const Image *image, Rect area);
 int image_components(const Image *image, Rect area, Component **components,

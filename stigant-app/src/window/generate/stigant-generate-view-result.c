@@ -66,26 +66,6 @@ get_current_grid(StigantGenerate *self)
     return grid;
 }
 
-// One chip per word
-static GtkWidget *
-word_chip_new(const char *word, int color)
-{
-    char cls[8];
-    g_snprintf(cls, sizeof cls, "c%d", color % 8);
-
-    GtkWidget *chip = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
-    gtk_style_context_add_class(gtk_widget_get_style_context(chip), "word-chip");
-
-    GtkWidget *dot = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-    gtk_widget_set_valign(dot, GTK_ALIGN_CENTER);
-    gtk_style_context_add_class(gtk_widget_get_style_context(dot), "dot");
-    gtk_style_context_add_class(gtk_widget_get_style_context(dot), cls);
-
-    gtk_box_pack_start(GTK_BOX(chip), dot, FALSE, FALSE, 0);
-    gtk_box_pack_start(GTK_BOX(chip), gtk_label_new(word), FALSE, FALSE, 0);
-    return chip;
-}
-
 void on_stigant_generate_grid_changed(GObject *object, GParamSpec *pspec, gpointer user_data)
 {
     StigantGenerate *self = STIGANT_GENERATE(user_data);
@@ -102,7 +82,7 @@ void on_stigant_generate_grid_changed(GObject *object, GParamSpec *pspec, gpoint
     {
         PlacedWord *w = &generated->words[i];
         stigant_grid_builder_mark_word(grid, w->x, w->y, DROW[w->direction], DCOL[w->direction], strlen(w->word), i);
-        gtk_container_add(GTK_CONTAINER(words_box), word_chip_new(w->word, i));
+        gtk_container_add(GTK_CONTAINER(words_box), stigant_word_chip_new(w->word, i));
     }
     gtk_widget_show_all(words_box);
 

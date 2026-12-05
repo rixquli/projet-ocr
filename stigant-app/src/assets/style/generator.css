@@ -141,18 +141,14 @@
 }
 
 .stigant .word-chip {
-  min-height: 40.5px;
-  padding: 0 14.9px;
-  border-radius: 12.2px;
-  background-color: @soft;
   font-family: monospace;
-  font-size: 16.9px;
+  font-size: 24px;
   animation: fade-in 450ms ease-out;
 }
 
 .stigant .dot {
-  min-width: 8.1px;
-  min-height: 8.1px;
+  min-width: 12px;
+  min-height: 12px;
   border-radius: 999px;
 }
 
@@ -226,6 +222,54 @@
   background-color: #ef4444;
 }
 
+.stigant .dot.c8 {
+  background-color: #14b8a6;
+}
+
+.stigant .dot.c9 {
+  background-color: #84cc16;
+}
+
+.stigant .dot.c10 {
+  background-color: #d946ef;
+}
+
+.stigant .dot.c11 {
+  background-color: #1e40af;
+}
+
+.stigant .dot.c12 {
+  background-color: #92400e;
+}
+
+.stigant .dot.c13 {
+  background-color: #166534;
+}
+
+.stigant .dot.c14 {
+  background-color: #9d174d;
+}
+
+.stigant .dot.c15 {
+  background-color: #64748b;
+}
+
+.stigant .dot.c16 {
+  background-color: #0891b2;
+}
+
+.stigant .dot.c17 {
+  background-color: #4c1d95;
+}
+
+.stigant .dot.c18 {
+  background-color: #4d7c0f;
+}
+
+.stigant .dot.c19 {
+  background-color: #fb7185;
+}
+
 .stigant .letter-grid.solved label.hit.c0 {
   background-color: alpha(#0ea5e9, 0.18);
 }
@@ -256,4 +300,52 @@
 
 .stigant .letter-grid.solved label.hit.c7 {
   background-color: alpha(#ef4444, 0.18);
+}
+
+.stigant .letter-grid.solved label.hit.c8 {
+  background-color: alpha(#14b8a6, 0.18);
+}
+
+.stigant .letter-grid.solved label.hit.c9 {
+  background-color: alpha(#84cc16, 0.18);
+}
+
+.stigant .letter-grid.solved label.hit.c10 {
+  background-color: alpha(#d946ef, 0.18);
+}
+
+.stigant .letter-grid.solved label.hit.c11 {
+  background-color: alpha(#1e40af, 0.18);
+}
+
+.stigant .letter-grid.solved label.hit.c12 {
+  background-color: alpha(#92400e, 0.18);
+}
+
+.stigant .letter-grid.solved label.hit.c13 {
+  background-color: alpha(#166534, 0.18);
+}
+
+.stigant .letter-grid.solved label.hit.c14 {
+  background-color: alpha(#9d174d, 0.18);
+}
+
+.stigant .letter-grid.solved label.hit.c15 {
+  background-color: alpha(#64748b, 0.18);
+}
+
+.stigant .letter-grid.solved label.hit.c16 {
+  background-color: alpha(#0891b2, 0.18);
+}
+
+.stigant .letter-grid.solved label.hit.c17 {
+  background-color: alpha(#4c1d95, 0.18);
+}
+
+.stigant .letter-grid.solved label.hit.c18 {
+  background-color: alpha(#4d7c0f, 0.18);
+}
+
+.stigant .letter-grid.solved label.hit.c19 {
+  background-color: alpha(#fb7185, 0.18);
 }

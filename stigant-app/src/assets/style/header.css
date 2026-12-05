@@ -66,12 +66,6 @@
   font-weight: 500;
 }
 
-.stigant .crumb .meta {
-  font-family: monospace;
-  font-size: 16.9px;
-  color: @muted;
-}
-
 .stigant .crumb button.x {
   min-width: 40.5px;
   min-height: 40.5px;

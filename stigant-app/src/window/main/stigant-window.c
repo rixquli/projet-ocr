@@ -2,6 +2,7 @@
 #include "stigant-controller.h"
 #include "window/generate/stigant-generate.h"
 #include "window/solver/stigant-solver.h"
+#include "window/solver/stigant-solver-view-onbording.h"
 #include "stigant-model.h"
 
 
@@ -14,6 +15,7 @@ struct _StigantWindow
   GtkWidget         *header_bar;
   GtkStack          *header_stack;
   GtkStack          *content_stack;
+  StigantSolver     *solver; // owned by content_stack
   GHashTable        *pages;
   StigantModel      *model;
   StigantController *controller;
@@ -54,8 +56,8 @@ stigant_window_init(StigantWindow *self)
 {
   // INIT the window
   gtk_window_set_title(GTK_WINDOW(self), "Stigant");
-  gtk_window_set_default_size(GTK_WINDOW(self), 1280, 860);
-  gtk_widget_set_size_request(GTK_WIDGET(self), 760, 600);
+  gtk_window_set_default_size(GTK_WINDOW(self), 1380, 1000);
+  gtk_widget_set_size_request(GTK_WIDGET(self), 1380, 1000);
   gtk_style_context_add_class(gtk_widget_get_style_context(GTK_WIDGET(self)), "stigant"); // ALL the CSS RULE START BY .stigant because the window have the class stigant
 
   self->model      = stigant_model_new();
@@ -76,11 +78,44 @@ stigant_window_setup_content_stack(StigantWindow *self, GtkBuilder *builder)
   self->content_stack = GTK_STACK(gtk_builder_get_object(builder, "content_stack"));
   gtk_container_add(GTK_CONTAINER(self), GTK_WIDGET(self->content_stack));
 
-  GtkWidget *solver = GTK_WIDGET(stigant_solver_new());
-  gtk_stack_add_named(self->content_stack, solver, "solver-stack");
+  self->solver = stigant_solver_new();
+  gtk_stack_add_named(self->content_stack, GTK_WIDGET(self->solver), "solver-stack");
 
   GtkWidget *generate = GTK_WIDGET(stigant_generate_new());
   gtk_stack_add_named(self->content_stack, generate, "gen-stack");
+
+  // HEADER : mode switch on the solver home, crumb once an image is open
+  g_signal_connect(stigant_solver_get_model(self->solver), "notify::step", G_CALLBACK(on_solver_step_changed_header), self);
+  g_signal_connect(stigant_window_lookup(self, "crumb", "close_btn"), "clicked",
+                   G_CALLBACK(on_crumb_close_clicked), self);
+}
+
+void
+on_solver_step_changed_header(GObject *object, GParamSpec *pspec, gpointer user_data)
+{
+  StigantWindow      *self  = STIGANT_WINDOW(user_data);
+  StigantSolverModel *model = STIGANT_SOLVER_MODEL(object);
+
+  if (stigant_solver_model_get_step(model) != STIGANT_SOLVER_WORK)
+    {
+      gtk_stack_set_visible_child_name(self->header_stack, "switch");
+      return;
+    }
+
+  // File name
+  char *name = g_path_get_basename(stigant_solver_model_get_image_path(model));
+  gtk_label_set_text(GTK_LABEL(stigant_window_lookup(self, "crumb", "name_label")), name);
+  g_free(name);
+
+  gtk_stack_set_visible_child_name(self->header_stack, "crumb");
+}
+
+// Close : back to the solver home, the image is dropped
+void
+on_crumb_close_clicked(GtkButton *button, gpointer user_data)
+{
+  StigantWindow *self = STIGANT_WINDOW(user_data);
+  stigant_solver_controller_new_image(stigant_solver_get_controller(self->solver));
 }
 
 void
