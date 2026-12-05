@@ -65,7 +65,7 @@ stigant_window_init(StigantWindow *self)
 
   self->pages = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_object_unref); // create a dictionary
 
-  /* Loading UI / save widget / add the main widget to the window */
+  // Loading UI / save widget / add the main widget to the window
   GtkBuilder *builder = gtk_builder_new_from_resource(UI "layout/stigant-window.ui");
   stigant_window_setup_header_stack(self, builder);
   stigant_window_setup_content_stack(self, builder);
