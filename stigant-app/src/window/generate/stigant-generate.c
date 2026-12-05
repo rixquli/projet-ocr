@@ -1,9 +1,9 @@
-#include "stigant-generate-model.h"
-#include "stigant-generate-controller.h"
-#include "stigant-generate.h"
+#include "window/generate/model/stigant-generate-model.h"
+#include "window/generate/controller/stigant-generate-controller.h"
+#include "window/generate/stigant-generate.h"
 #include "widgets/stigant-grid-builder.h"
-#include "stigant-generate-view-onboarding.h"
-#include "stigant-generate-view-result.h"
+#include "window/generate/views/onboarding/stigant-generate-view-onboarding.h"
+#include "window/generate/views/result/stigant-generate-view-result.h"
 
 struct _StigantGenerate
 {

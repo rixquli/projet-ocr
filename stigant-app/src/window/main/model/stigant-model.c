@@ -1,4 +1,4 @@
-#include "stigant-model.h"
+#include "window/main/model/stigant-model.h"
 
 
 

@@ -1,5 +1,5 @@
-#include "stigant-controller.h"
-#include "stigant-model.h"
+#include "window/main/controller/stigant-controller.h"
+#include "window/main/model/stigant-model.h"
 
 
 

@@ -55,9 +55,7 @@ void stigant_generate_model_set_size(StigantGenerateModel *self, StigantGenerate
 int  stigant_generate_model_add_word(StigantGenerateModel *self, const char *word);
 int  stigant_generate_model_remove_word(StigantGenerateModel *self, const char *word);
 
-const char          *stigant_generate_model_get_title(StigantGenerateModel *self);
 StigantGenerateLevel stigant_generate_model_get_level(StigantGenerateModel *self);
-StigantGenerateSize  stigant_generate_model_get_size(StigantGenerateModel *self);
 int                  stigant_generate_model_get_nb_words(StigantGenerateModel *self);
 char               **stigant_generate_model_dup_words(StigantGenerateModel *self);
 void stigant_generate_model_print_data(StigantGenerateModel *self);

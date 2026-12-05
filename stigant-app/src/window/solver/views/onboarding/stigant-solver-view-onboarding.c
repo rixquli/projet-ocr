@@ -1,6 +1,6 @@
-#include "stigant-solver-view-onbording.h"
-#include "stigant-solver-controller.h"
-#include "stigant-solver.h"
+#include "window/solver/views/onboarding/stigant-solver-view-onboarding.h"
+#include "window/solver/controller/stigant-solver-controller.h"
+#include "window/solver/stigant-solver.h"
 
 void stigant_solver_setup_onboarding(StigantSolver *self)
 {

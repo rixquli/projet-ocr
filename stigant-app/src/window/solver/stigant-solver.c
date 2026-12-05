@@ -1,8 +1,8 @@
-#include "stigant-solver-model.h"
-#include "stigant-solver-controller.h"
-#include "stigant-solver.h"
-#include "stigant-solver-view-onbording.h"
-#include "stigant-solver-view-work.h"
+#include "window/solver/model/stigant-solver-model.h"
+#include "window/solver/controller/stigant-solver-controller.h"
+#include "window/solver/stigant-solver.h"
+#include "window/solver/views/onboarding/stigant-solver-view-onboarding.h"
+#include "window/solver/views/work/stigant-solver-view-work.h"
 
 struct _StigantSolver
 {

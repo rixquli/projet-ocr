@@ -3,7 +3,7 @@
 
 #include <gtk/gtk.h>
 
-#include "stigant-generate.h"
+#include "window/generate/stigant-generate.h"
 
 #define UI "/org/stigant/App/ui/"
 

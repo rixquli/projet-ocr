@@ -117,11 +117,6 @@
   border-top: 1px solid @line;
 }
 
-.stigant .sum {
-  font-size: 18.2px;
-  color: @muted;
-}
-
 .stigant .paper {
   padding: 37.8px;
 }

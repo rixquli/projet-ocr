@@ -1,9 +1,9 @@
-#include "stigant-window.h"
-#include "stigant-controller.h"
+#include "window/main/stigant-window.h"
+#include "window/main/controller/stigant-controller.h"
 #include "window/generate/stigant-generate.h"
 #include "window/solver/stigant-solver.h"
-#include "window/solver/stigant-solver-view-onbording.h"
-#include "stigant-model.h"
+#include "window/solver/views/onboarding/stigant-solver-view-onboarding.h"
+#include "window/main/model/stigant-model.h"
 
 
 

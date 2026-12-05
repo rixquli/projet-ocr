@@ -1,7 +1,7 @@
 #pragma once
 #include <gtk/gtk.h>
-#include "stigant-solver-model.h"
-#include "stigant-solver-controller.h"
+#include "window/solver/model/stigant-solver-model.h"
+#include "window/solver/controller/stigant-solver-controller.h"
 
 #define STIGANT_TYPE_SOLVER (stigant_solver_get_type())
 G_DECLARE_FINAL_TYPE(StigantSolver, stigant_solver, STIGANT, SOLVER, GtkStack)

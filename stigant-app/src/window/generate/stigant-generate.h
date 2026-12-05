@@ -1,6 +1,6 @@
 #pragma once
 #include <gtk/gtk.h>
-#include "stigant-generate-controller.h"
+#include "window/generate/controller/stigant-generate-controller.h"
 
 #define STIGANT_TYPE_GENERATE (stigant_generate_get_type())
 G_DECLARE_FINAL_TYPE(StigantGenerate, stigant_generate, STIGANT, GENERATE, GtkStack)

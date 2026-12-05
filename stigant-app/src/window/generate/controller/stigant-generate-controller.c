@@ -1,5 +1,5 @@
-#include "stigant-generate-controller.h"
-#include "stigant-generate-model.h"
+#include "window/generate/controller/stigant-generate-controller.h"
+#include "window/generate/model/stigant-generate-model.h"
 
 #include <stdlib.h>
 

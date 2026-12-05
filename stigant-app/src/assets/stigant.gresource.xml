@@ -21,9 +21,7 @@
     <file>icons/stigant-scan-32.svg</file>
     <file>icons/stigant-scan-muted.svg</file>
     <file>icons/stigant-sparkle.svg</file>
-    <file>icons/stigant-sparkle-muted.svg</file>
     <file>icons/stigant-sparkle-accent.svg</file>
-    <file>icons/stigant-upload.svg</file>
     <file>icons/stigant-upload-light.svg</file>
     <file>icons/stigant-grid-26.svg</file>
     <file>icons/stigant-close.svg</file>
@@ -36,7 +34,6 @@
     <file>icons/stigant-download.svg</file>
     <file>icons/stigant-download-light.svg</file>
     <file>icons/stigant-shuffle.svg</file>
-    <file>icons/stigant-print.svg</file>
     <file>icons/stigant-rotate-left.svg</file>
     <file>icons/stigant-rotate-right.svg</file>
     <file>icons/stigant-sliders.svg</file>

@@ -1,9 +1,9 @@
 #include <math.h>
 
-#include "stigant-solver-view-work.h"
-#include "stigant-solver.h"
-#include "stigant-solver-controller.h"
-#include "stigant-solver-model.h"
+#include "window/solver/views/work/stigant-solver-view-work.h"
+#include "window/solver/stigant-solver.h"
+#include "window/solver/controller/stigant-solver-controller.h"
+#include "window/solver/model/stigant-solver-model.h"
 #include "widgets/stigant-grid-builder.h"
 
 static const int DROW[8] = {0, 0, 1, -1, -1, -1, 1, 1}; // g d b h hg hd bg bd

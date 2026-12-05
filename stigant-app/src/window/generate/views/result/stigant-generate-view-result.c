@@ -1,11 +1,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "stigant-generate-view-onboarding.h"
-#include "stigant-generate-view-result.h"
-#include "stigant-generate.h"
-#include "stigant-generate-controller.h"
-#include "stigant-generate-model.h"
+#include "window/generate/views/onboarding/stigant-generate-view-onboarding.h"
+#include "window/generate/views/result/stigant-generate-view-result.h"
+#include "window/generate/stigant-generate.h"
+#include "window/generate/controller/stigant-generate-controller.h"
+#include "window/generate/model/stigant-generate-model.h"
 #include "widgets/stigant-grid-builder.h"
 
 void stigant_generate_setup_result(StigantGenerate *self)

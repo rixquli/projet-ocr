@@ -18,18 +18,18 @@ MAKEFLAGS += -j$(NPROC)
 SRC = src/main.c \
       src/style/stigant-style.c \
       src/window/main/stigant-window.c \
-      src/window/main/stigant-controller.c \
-      src/window/main/stigant-model.c \
+      src/window/main/controller/stigant-controller.c \
+      src/window/main/model/stigant-model.c \
       src/window/generate/stigant-generate.c \
-      src/window/generate/stigant-generate-controller.c \
-      src/window/generate/stigant-generate-model.c \
-      src/window/generate/stigant-generate-view-onboarding.c \
-      src/window/generate/stigant-generate-view-result.c \
+      src/window/generate/controller/stigant-generate-controller.c \
+      src/window/generate/model/stigant-generate-model.c \
+      src/window/generate/views/onboarding/stigant-generate-view-onboarding.c \
+      src/window/generate/views/result/stigant-generate-view-result.c \
       src/window/solver/stigant-solver.c \
-      src/window/solver/stigant-solver-view-onbording.c \
-      src/window/solver/stigant-solver-model.c \
-      src/window/solver/stigant-solver-controller.c \
-      src/window/solver/stigant-solver-view-work.c \
+      src/window/solver/views/onboarding/stigant-solver-view-onboarding.c \
+      src/window/solver/model/stigant-solver-model.c \
+      src/window/solver/controller/stigant-solver-controller.c \
+      src/window/solver/views/work/stigant-solver-view-work.c \
       src/widgets/stigant-grid-builder.c \
       src/core-bridge/stigant-image-bridge.c \
       utils/linked-list/linked-list.c \

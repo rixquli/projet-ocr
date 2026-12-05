@@ -1,6 +1,6 @@
 #pragma once
 #include <gtk/gtk.h>
-#include "stigant-solver.h"
+#include "window/solver/stigant-solver.h"
 
 #define UI "/org/stigant/App/ui/"
 

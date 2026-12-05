@@ -1,4 +1,4 @@
-#include "stigant-generate-model.h"
+#include "window/generate/model/stigant-generate-model.h"
 #include "linked-list.h"
 
 #include <stdlib.h>
@@ -364,13 +364,6 @@ stigant_generate_model_remove_word(StigantGenerateModel *self, const char *word)
   return 0;
 }
 
-const char *
-stigant_generate_model_get_title(StigantGenerateModel *self)
-{
-  g_return_val_if_fail(STIGANT_IS_GENERATE_MODEL(self), NULL);
-  return self->title;
-}
-
 StigantGenerateLevel
 stigant_generate_model_get_level(StigantGenerateModel *self)
 {
@@ -383,13 +376,6 @@ stigant_generate_model_get_step(StigantGenerateModel *self)
 {
   g_return_val_if_fail(STIGANT_IS_GENERATE_MODEL(self), STIGANT_GENERATE_ONBORDING);
   return self->step;
-}
-
-StigantGenerateSize
-stigant_generate_model_get_size(StigantGenerateModel *self)
-{
-  g_return_val_if_fail(STIGANT_IS_GENERATE_MODEL(self), STIGANT_GENERATE_SIZE_12);
-  return self->size;
 }
 
 GeneratedGrid *

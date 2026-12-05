@@ -1,4 +1,4 @@
-#include "stigant-solver-model.h"
+#include "window/solver/model/stigant-solver-model.h"
 
 #include <math.h>
 
