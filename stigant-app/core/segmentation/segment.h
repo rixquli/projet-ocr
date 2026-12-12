@@ -18,6 +18,7 @@ typedef struct
     int length;
     Rect box;
     Image **letters;
+    Rect *boxes;
 } ListWord;
 
 typedef struct
@@ -48,6 +49,9 @@ void component_list_free(ComponentList *list);
 
 WordList *segment_word_list(const Image *image, Rect grid);
 void word_list_free(WordList *list);
+
+int segment_grid_box(const Image *image, Rect *grid);
+WordList *segment_words(const Image *image, Rect grid);
 
 // Saving as PNG is in segment_save.h (needs SDL)
 

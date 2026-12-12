@@ -44,6 +44,7 @@ static void usage(const char *program)
     fprintf(stderr, "  --auto-letters       Estimate it from the letters\n");
     fprintf(stderr, "  --grid               Extract a bordered grid\n");
     fprintf(stderr, "  --words              Also extract the word list\n");
+    fprintf(stderr, "  --word-list          Detect and extract the list\n");
     fprintf(stderr, "  --components X Y W H Extract components in a region\n");
 }
 
@@ -52,13 +53,14 @@ typedef struct
     PreprocessOptions preprocess;
     int grid;
     int words;
+    int word_list;
     int components;
     Rect area;
 } Options;
 
 static int parse(int argc, char **argv, Options *options)
 {
-    *options = (Options){{BINARIZE_SAUVOLA, 0, 0, 0, 0, 0}, 0, 0, 0,
+    *options = (Options){{BINARIZE_SAUVOLA, 0, 0, 0, 0, 0}, 0, 0, 0, 0,
                          {0, 0, 0, 0}};
     PreprocessOptions *pre = &options->preprocess;
     for (int i = 3; i < argc; i++)
@@ -87,6 +89,8 @@ static int parse(int argc, char **argv, Options *options)
             options->grid = 1;
         else if (!strcmp(argv[i], "--words"))
             options->grid = options->words = 1;
+        else if (!strcmp(argv[i], "--word-list"))
+            options->word_list = 1;
         else if (!strcmp(argv[i], "--components") && i + 4 < argc)
         {
             Rect *area = &options->area;
@@ -100,7 +104,34 @@ static int parse(int argc, char **argv, Options *options)
         else
             return 0;
     }
-    return !(pre->auto_rotate && pre->auto_letters);
+    return !(pre->auto_rotate && pre->auto_letters) &&
+           !(options->words && options->word_list);
+}
+
+static int save_word_list(const Image *image, const char *directory)
+{
+    Rect grid;
+    LetterGrid *letters = segment_grid(image);
+    int found = letters != NULL;
+    if (found)
+        grid = letters->area;
+    letter_grid_free(letters);
+    if (!found && !segment_grid_box(image, &grid))
+    {
+        fprintf(stderr, "Grid not found: no word list.\n");
+        return 0;
+    }
+    WordList *list = segment_words(image, grid);
+    if (!list)
+        return 0;
+    printf("Word list: %d words, letters:", list->count);
+    for (int i = 0; i < list->count; i++)
+        printf(" %d", list->words[i].length);
+    printf("\n");
+    int ok = word_list_save(list, directory) &&
+             word_list_debug_save(image, list, directory);
+    word_list_free(list);
+    return ok;
 }
 
 static int segment(const Image *image, const Options *options,
@@ -130,6 +161,8 @@ static int segment(const Image *image, const Options *options,
         }
         letter_grid_free(letters);
     }
+    if (ok && options->word_list)
+        ok = save_word_list(image, directory);
     if (ok && options->components)
     {
         ComponentList *components = segment_components(image, options->area);
