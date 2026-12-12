@@ -3,6 +3,9 @@
 
 #include "solver.h"
 
+#define MAX_STEPS 5000
+#define MAX_RESTARTS 20
+
 typedef enum {
     Gridx10 = 10,
     Gridx12 = 12,

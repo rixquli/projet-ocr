@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "grid-gen.h"
 
@@ -60,6 +61,8 @@ static int find_word(const FixedGrid *grid, const char *word)
 
 int main(int argc, char *argv[])
 {
+    srand(time(NULL));
+
     char *default_words[] = {"HELLO", "WORLD", "EPITA", "GRILLE",
                              "MOT",   "OCR",   "PIXEL", "RESEAU"};
     char **words = default_words;
