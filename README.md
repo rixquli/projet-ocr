@@ -74,7 +74,9 @@ returned as a WordList and saved as word_WORD_LETTER.png. Touching letters
 are not split yet. The grid detector assumes long, dark, straight borders.
 When there are none, `--grid` falls back on the letters: the grid box is the
 largest block of rows of letters with the same ends, the letters are sorted
-into rows and columns, and an empty cell is saved as a white image.
+into rows and columns, and an empty cell is saved as a white image. A column
+or row with letters in fewer than half of its cells is dropped: it is made of
+pieces of faint grid lines.
 
 To detect the word list automatically, even with no grid lines, titles,
 pictures or a list in several columns:
@@ -85,7 +87,8 @@ The grid box comes from the borders when there are some, otherwise from the
 rows of letters with the same ends. Outside it, the components with the
 height of the list letters are grouped into words by a horizontal smearing,
 read column by column, then from top to bottom. Wide components are cut
-where few pixels join two letters, round bullets lined up in front of the
+where few pixels join two letters, a part still wider than 1.4 letters is cut
+again, round bullets lined up in front of the
 words are dropped, and words of a single letter are ignored. Letters are
 saved as word_WORD_LETTER.png, and words.png shows one color per word with
 its letters boxed in red. `--word-list` cannot be used with `--words`.

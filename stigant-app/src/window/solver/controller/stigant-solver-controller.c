@@ -319,6 +319,9 @@ digitize_thread(GTask *task, gpointer source_object, gpointer task_data, GCancel
 
   // Cut the grid and the word list into letters
   LetterGrid *letters = segment_grid(rotated);
+  Rect area;
+  if (letters == NULL && segment_grid_box(rotated, &area))
+    letters = segment_grid_letters(rotated, area);
   if (letters == NULL)
   {
     image_free(rotated);
@@ -327,7 +330,7 @@ digitize_thread(GTask *task, gpointer source_object, gpointer task_data, GCancel
     return;
   }
 
-  WordList *list = segment_word_list(rotated, letters->area);
+  WordList *list = segment_words(rotated, letters->area);
   image_free(rotated);
   if (list == NULL || list->count == 0)
   {
@@ -338,7 +341,7 @@ digitize_thread(GTask *task, gpointer source_object, gpointer task_data, GCancel
   }
 
   // Neural network on every letter
-  init_ocr("core/data/weights.bin");
+  init_ocr(WEIGHTS_FILE);
 
   // Init data structure
   int rows = letters->rows;

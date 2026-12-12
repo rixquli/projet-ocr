@@ -3,7 +3,8 @@ CFLAGS = -Wall -Isrc -Iutils/linked-list \
          -Icore/grid-gen -Icore/solver -Icore/include -Icore/image \
          -Icore/preprocessing -Icore/segmentation -Icore/pdf_export \
          `pkg-config --cflags gtk+-3.0 fontconfig` \
-         -DFONT_DIR=\"$(CURDIR)/src/assets/fonts/\"
+         -DFONT_DIR=\"$(CURDIR)/src/assets/fonts/\" \
+         -DWEIGHTS_FILE=\"$(CURDIR)/core/data/weights.bin\"
 LIBS   = `pkg-config --libs gtk+-3.0 fontconfig` -lm
 
 SRC = src/main.c \
