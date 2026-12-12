@@ -139,7 +139,7 @@ Solution *get_solution(Grid *grid, float (*word)[OUTPUT_DIM], int word_size)
 
     if(best_score/word_size < -1.5)
     {
-        printf("Warning: The matching score is low\n");
+        printf("Warning: The matching score is low for %s\n", solution->word);
     }
 
     solution->word = calloc(word_size + 1, sizeof(char));
