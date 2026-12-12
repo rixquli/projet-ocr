@@ -64,6 +64,11 @@
   padding: 0 10.8px 0 5.4px;
 }
 
+/* Bar without the round icon: the text needs its own left margin */
+.stigant .ab-txt.no-orb {
+  padding-left: 21.6px;
+}
+
 .stigant .ab-title {
   font-weight: 500;
   font-size: 20.2px;
