@@ -8,4 +8,5 @@ a.out
 data/train/*.csv
 ocr
 export_pdf
+skew_test
 demo/

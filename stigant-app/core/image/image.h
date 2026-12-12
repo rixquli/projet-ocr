@@ -23,6 +23,8 @@ typedef struct
 {
     Rect box;
     size_t size;
+    double cx;
+    double cy;
 } Component;
 
 Image *image_create(int width, int height);
@@ -33,6 +35,7 @@ Image *image_clone(const Image *image);
 int image_contains(const Image *image, Rect area);
 int image_components(const Image *image, Rect area, Component **components,
                      size_t *count);
+void component_array_free(Component *components);
 int image_remove_small(Image *image, size_t min_size);
 
 #endif

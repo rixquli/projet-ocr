@@ -41,6 +41,7 @@ static void usage(const char *program)
     fprintf(stderr, "  --median             Median filter against grain\n");
     fprintf(stderr, "  --rotate DEGREES     Rotate clockwise\n");
     fprintf(stderr, "  --auto               Estimate correction angle\n");
+    fprintf(stderr, "  --auto-letters       Estimate it from the letters\n");
     fprintf(stderr, "  --grid               Extract a bordered grid\n");
     fprintf(stderr, "  --words              Also extract the word list\n");
     fprintf(stderr, "  --components X Y W H Extract components in a region\n");
@@ -57,7 +58,7 @@ typedef struct
 
 static int parse(int argc, char **argv, Options *options)
 {
-    *options = (Options){{BINARIZE_SAUVOLA, 0, 0, 0, 0}, 0, 0, 0,
+    *options = (Options){{BINARIZE_SAUVOLA, 0, 0, 0, 0, 0}, 0, 0, 0,
                          {0, 0, 0, 0}};
     PreprocessOptions *pre = &options->preprocess;
     for (int i = 3; i < argc; i++)
@@ -80,6 +81,8 @@ static int parse(int argc, char **argv, Options *options)
         }
         else if (!strcmp(argv[i], "--auto"))
             pre->auto_rotate = 1;
+        else if (!strcmp(argv[i], "--auto-letters"))
+            pre->auto_letters = 1;
         else if (!strcmp(argv[i], "--grid"))
             options->grid = 1;
         else if (!strcmp(argv[i], "--words"))
@@ -97,7 +100,7 @@ static int parse(int argc, char **argv, Options *options)
         else
             return 0;
     }
-    return 1;
+    return !(pre->auto_rotate && pre->auto_letters);
 }
 
 static int segment(const Image *image, const Options *options,
@@ -165,12 +168,18 @@ int main(int argc, char **argv)
     {
         double angle = 0;
         Image *image = NULL;
-        PreprocessSteps steps = {NULL, NULL};
+        PreprocessSteps steps = {NULL, NULL, NULL, NULL};
         if (image_save_in(gray, argv[2], "gray.png"))
             image = preprocess(gray, &options.preprocess, &steps, &angle);
         // The steps are saved here: preprocess only computes them
         if (image && (!image_save_in(steps.contrast, argv[2], "contrast.png") ||
                       !image_save_in(steps.binary, argv[2], "binary.png") ||
+                      (steps.letters &&
+                       !image_save_in(steps.letters, argv[2],
+                                      "components.png")) ||
+                      (steps.rotated_gray &&
+                       !image_save_in(steps.rotated_gray, argv[2],
+                                      "rotated_auto.png")) ||
                       !image_save_in(image, argv[2], "rotated.png")))
         {
             image_free(image);

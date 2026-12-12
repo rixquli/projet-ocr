@@ -47,6 +47,21 @@ Rotate clockwise by 15 degrees, or estimate a correction between -30 and 30
     ./ocr input.png output --rotate 15
     ./ocr input.png output --auto
 
+`--auto` relies on the dark lines of the grid. Without borders, use
+`--auto-letters` instead: the angle, between -45 and 45, comes from the
+alignment of the letters. The gray image is then rotated once, with bilinear
+interpolation, and made black and white again. components.png shows the
+letters used and rotated_auto.png the rotated gray image. With fewer than 30
+letters, only `--rotate` is applied. The two options cannot be combined:
+
+    ./ocr input.png output --auto-letters
+
+To check the estimate, skew_test turns a straight image from -40 to 40
+degrees and prints the expected and estimated corrections:
+
+    make skew_test
+    ./skew_test data/test_images/level_1_image_1.png
+
 Extract a grid with visible borders, and also the word list next to it:
 
     ./ocr input.png output --grid

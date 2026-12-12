@@ -2,6 +2,7 @@
 
 #include <math.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 #define SAUVOLA_K 0.2
@@ -185,7 +186,10 @@ void preprocess_steps_free(PreprocessSteps *steps)
         return;
     image_free(steps->contrast);
     image_free(steps->binary);
+    image_free(steps->letters);
+    image_free(steps->rotated_gray);
     steps->contrast = steps->binary = NULL;
+    steps->letters = steps->rotated_gray = NULL;
 }
 
 static int binarize(Image *image, const PreprocessOptions *options)
@@ -205,16 +209,61 @@ static int binarize(Image *image, const PreprocessOptions *options)
     }
 }
 
+static int clean_binary(Image *image, const PreprocessOptions *options)
+{
+    size_t speck = (size_t)image->width * image->height / 20000;
+    return binarize(image, options) &&
+           image_remove_small(image, speck < 4 ? 4 : speck);
+}
+
+// Rotates the gray image from the letters, then binarizes it again
+static Image *rotate_from_letters(Image *gray,
+                                  const PreprocessOptions *options,
+                                  PreprocessSteps *steps, double *angle)
+{
+    Image *binary = image_clone(gray);
+    int found = -1;
+    double skew = 0;
+    if (binary && keep_step(gray, steps, steps ? &steps->contrast : NULL) &&
+        clean_binary(binary, options) &&
+        keep_step(binary, steps, steps ? &steps->binary : NULL))
+        found = image_find_letter_skew(binary, &skew,
+                                       steps ? &steps->letters : NULL);
+    image_free(binary);
+    if (found == 0)
+        fprintf(stderr, "Too few letters: no automatic rotation.\n");
+
+    double degrees = options->degrees + skew;
+    if (angle)
+        *angle = degrees;
+    Image *rotated = found < 0 ? NULL : image_rotate_bilinear(gray, degrees);
+    image_free(gray);
+    if (!rotated ||
+        !keep_step(rotated, steps, steps ? &steps->rotated_gray : NULL) ||
+        !clean_binary(rotated, options))
+    {
+        image_free(rotated);
+        preprocess_steps_free(steps);
+        return NULL;
+    }
+    return rotated;
+}
+
 Image *preprocess(const Image *gray, const PreprocessOptions *options,
                   PreprocessSteps *steps, double *angle)
 {
     if (steps)
+    {
         steps->contrast = steps->binary = NULL;
+        steps->letters = steps->rotated_gray = NULL;
+    }
 
     Image *image = options->median ? image_median(gray) : image_clone(gray);
     if (!image)
         return NULL;
     image_stretch_contrast(image);
+    if (options->auto_letters)
+        return rotate_from_letters(image, options, steps, angle);
 
     size_t speck = (size_t)image->width * image->height / 20000;
     if (!keep_step(image, steps, steps ? &steps->contrast : NULL) ||
