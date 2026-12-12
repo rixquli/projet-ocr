@@ -142,7 +142,7 @@ int tryFitAllDir(FixedGrid *grid, char *word, size_t x, size_t y, GridDifficulty
 
         if (gridDifficulty == GridEasy && (current_dir != d && current_dir != b))
             continue;
-        if (gridDifficulty == GridNormal && (current_dir != bd && current_dir != hd))
+        if (gridDifficulty == GridNormal && (current_dir != d && current_dir != b && current_dir != bd && current_dir != hd))
             continue;
 
         if (fitWordInThisDir(grid, word, x, y, current_dir) == 1)
@@ -184,7 +184,6 @@ void freeGeneratedGrid(GeneratedGrid *generated)
 GeneratedGrid *genGrid(GridSize gridSize, char **words, int word_amount, GridDifficulty gridDifficulty)
 {
     srand(time(NULL)); // Initialization, should only be called once.
-    /*int r = rand();  // Returns a pseudo-random integer between 0 and RAND_MAX.*/
 
     FixedGrid *res = calloc(1, sizeof(FixedGrid));
     res->height = gridSize;
