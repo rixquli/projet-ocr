@@ -107,6 +107,21 @@ res->score  = malloc((size_t)grid->height * grid->width * sizeof(*res->score));
     return res;
 }
 
+// Average log-score per letter under which a match is reported as doubtful
+#define LOW_SCORE_THRESHOLD -1.5f
+
+// Most likely letter of a probability vector
+static char best_letter(const float *probas)
+{
+    int letter = 0;
+    for (int j = 1; j < 26; j++)
+    {
+        if (probas[j] > probas[letter])
+            letter = j;
+    }
+    return (char)letter + 'A';
+}
+
 Solution *get_solution(Grid *grid, float (*word)[OUTPUT_DIM], int word_size)
 {
     ScoreGrid *score_grid = get_score_grid_for(word, word_size, grid);
@@ -137,21 +152,24 @@ Solution *get_solution(Grid *grid, float (*word)[OUTPUT_DIM], int word_size)
         }
     }
 
-    if(best_score/word_size < -1.5)
-    {
-        printf("Warning: The matching score is low for %s\n", solution->word);
-    }
-
     solution->word = calloc(word_size + 1, sizeof(char));
-    for (size_t i = 0; i < word_size; i++)
+    char *ocr_word = calloc(word_size + 1, sizeof(char));
+    char *grid_word = calloc(word_size + 1, sizeof(char));
+    int worst_letter = 0;
+    float worst_match = INFINITY;
+
+    for (int i = 0; i < word_size; i++)
     {
-        float maxscore = -INFINITY ;
-        int letter=0;
-        float *proba_letter_grid = getC(grid, solution->x, solution->y, solution->direction, i);
+        float maxscore = -INFINITY;
+        int letter = 0;
+        float match = 0;
+        float *proba_letter_grid =
+            getC(grid, solution->x, solution->y, solution->direction, i);
         for (int j = 0; j < 26; j++)
         {
             float score = proba_letter_grid[j] * word[i][j];
-            if(score > maxscore)
+            match += score;
+            if (score > maxscore)
             {
                 maxscore = score;
                 letter = j;
@@ -159,8 +177,39 @@ Solution *get_solution(Grid *grid, float (*word)[OUTPUT_DIM], int word_size)
         }
 
         solution->word[i] = (char)letter + 'A';
+        ocr_word[i] = best_letter(word[i]);
+        grid_word[i] = best_letter(proba_letter_grid);
+        if (match < worst_match)
+        {
+            worst_match = match;
+            worst_letter = i;
+        }
     }
-    solution->word[word_size] = '\0';
+
+    float avg_score = best_score / word_size;
+    if (avg_score < LOW_SCORE_THRESHOLD)
+    {
+        static const char *dir_names[] = { "left",      "right",    "down",
+                                           "up",        "up-left",  "up-right",
+                                           "down-left", "down-right" };
+
+        printf("Warning: low matching score for word \"%s\"\n"
+               "  word list OCR : \"%s\"\n"
+               "  grid OCR      : \"%s\"\n"
+               "  position      : row %d, col %d, direction %s, length %d\n"
+               "  score         : %.2f per letter (threshold %.2f, "
+               "total %.2f)\n"
+               "  weakest letter: #%d, list '%c' vs grid '%c' "
+               "(match %.1f%%)\n",
+               solution->word, ocr_word, grid_word, solution->x, solution->y,
+               dir_names[solution->direction], word_size, avg_score,
+               LOW_SCORE_THRESHOLD, best_score, worst_letter + 1,
+               ocr_word[worst_letter], grid_word[worst_letter],
+               worst_match * 100);
+    }
+
+    free(ocr_word);
+    free(grid_word);
 
     free(score_grid->score);
     free(score_grid);
