@@ -1,6 +1,8 @@
 #include "style/stigant-style.h"
 #include "window/main/stigant-window.h"
 #include <gtk/gtk.h>
+#include <stdlib.h>
+#include <time.h>
 
 static void
 on_startup (GApplication *app, gpointer user_data)
@@ -21,6 +23,9 @@ on_activate (GtkApplication *app, gpointer user_data)
 int
 main (int argc, char **argv)
 {
+  srand(time(NULL)); // Initialization for randomness, should only be called once.
+                     // Used for grid generation 
+
   GtkApplication *app = gtk_application_new (
       "org.stigant.App",
       G_APPLICATION_DEFAULT_FLAGS); // create the application

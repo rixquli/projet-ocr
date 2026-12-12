@@ -1,0 +1,26 @@
+# Code style of the project.
+#   - lines must not exceed 80 columns
+#   - no trailing whitespace (clang-format always strips it)
+BasedOnStyle: LLVM
+
+ColumnLimit: 80
+IndentWidth: 4
+UseTab: Never
+
+BreakBeforeBraces: Allman
+IndentCaseLabels: false
+PointerAlignment: Right
+
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+
+# Long comments and string literals are wrapped to fit in 80 columns
+ReflowComments: true
+BreakStringLiterals: true
+
+# Include order can matter in C, leave it alone
+SortIncludes: false
+
+MaxEmptyLinesToKeep: 1
