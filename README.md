@@ -88,15 +88,6 @@ automatically removed. `make clean` removes the executables and object files.
 From code, `preprocess()` in preprocessing/preprocessing.h runs the whole
 chain on a gray image.
 
-## Export
-
-`export_pdf()` in export/export.h writes the solved grid as an A4 PDF, with
-the found words circled. It needs no library. A demo reads a grid in the
-solver format and searches the words exactly:
-
-    make export_pdf
-    ./export_pdf solved.pdf grid.txt hello world
-
 ## Neural network
 
 The letter classifier does not need SDL:

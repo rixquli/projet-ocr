@@ -14,3 +14,4 @@ int stigant_generate_controller_add_word(StigantGenerateController *self,const c
 void stigant_generate_controller_remove_word(StigantGenerateController *self,const char* word);
 int stigant_generate_controller_on_generate_clicked(StigantGenerateController *self);
 void stigant_generate_controller_on_back(StigantGenerateController *self);
+int stigant_generate_controller_export_pdf(StigantGenerateController *self, GtkWidget *grille, const char *path);

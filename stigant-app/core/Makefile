@@ -30,10 +30,6 @@ ocr: $(OBJECTS)
 skew_test: preprocessing/skew_test.o $(SKEW_OBJECTS)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
-# PDF export demo, no library needed
-export_pdf: export/main.c export/export.c export/export.h
-	$(CC) $(CFLAGS) -Iexport export/main.c export/export.c -o $@ -lm
-
 solver: solver/solver.c solver/main.c solver/solver.h
 	$(CC) $(CFLAGS) solver/main.c solver/solver.c -o solver/solver
 
@@ -56,7 +52,7 @@ nxor: neural_network/nxor.c
 
 clean:
 	rm -f $(OBJECTS) preprocessing/skew_test.o skew_test
-	rm -f ocr export_pdf solver/solver grid_gen
+	rm -f ocr solver/solver grid_gen
 	rm -f neural_network/csv.o neural_network_app ocr_nn nxor
 
 .PHONY: all clean solver nn

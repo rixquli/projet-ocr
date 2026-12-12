@@ -434,3 +434,9 @@ stigant_generate_model_new(void)
 {
   return g_object_new(STIGANT_TYPE_GENERATE_MODEL, NULL);
 }
+
+const char *
+stigant_generate_model_get_title(StigantGenerateModel *self)
+{
+  return self->title;
+}

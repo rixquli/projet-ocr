@@ -1,7 +1,7 @@
 CC     = gcc
 CFLAGS = -Wall -Isrc -Iutils/linked-list \
          -Icore/grid-gen -Icore/solver -Icore/include -Icore/image \
-         -Icore/preprocessing -Icore/segmentation -Icore/export \
+         -Icore/preprocessing -Icore/segmentation -Icore/pdf_export \
          `pkg-config --cflags gtk+-3.0 fontconfig` \
          -DFONT_DIR=\"$(CURDIR)/src/assets/fonts/\"
 LIBS   = `pkg-config --libs gtk+-3.0 fontconfig` -lm
@@ -34,7 +34,7 @@ SRC = src/main.c \
       core/segmentation/words.c \
       core/neural_network/ocr.c \
       core/solver/solver.c \
-      core/export/export.c \
+      core/pdf_export/export-pdf.c \
       src/build/stigant-resources.c
 
 stigant:
