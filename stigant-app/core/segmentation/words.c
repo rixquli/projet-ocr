@@ -18,6 +18,7 @@
 #define SPLIT_MIN_WIDTH 2
 #define SPLIT_MAX_BLACK 0.15
 #define SPLIT_MIN_PART 0.3
+#define SPLIT_AGAIN 1.4
 #define BULLET_ROUND 0.2
 #define BULLET_GAP 1.5
 #define BULLET_MIN_ALIGNED 3
@@ -342,7 +343,8 @@ int segment_grid_box(const Image *image, Rect *grid)
     return found;
 }
 
-static size_t merge_fragments(Component *items, size_t count, int height)
+static size_t merge_fragments(Component *items, size_t count, int height,
+                              int keep_letters)
 {
     for (size_t i = 0; i < count; i++)
         for (size_t j = i + 1; j < count; j++)
@@ -352,9 +354,13 @@ static size_t merge_fragments(Component *items, size_t count, int height)
             int overlap = a.width + b.width - both.width;
             int gap = both.height - a.height - b.height;
             int narrow = a.width < b.width ? a.width : b.width;
+            int whole = keep_letters &&
+                        (abs(a.height - height) <= LETTER_TOLERANCE * height ||
+                         abs(b.height - height) <= LETTER_TOLERANCE * height);
             if (overlap >= MERGE_OVERLAP * narrow &&
                 gap <= MERGE_GAP * height &&
-                both.height <= height * (1 + LETTER_SEARCH))
+                both.height <= height * (1 + LETTER_SEARCH) &&
+                !(whole && both.height > height * (1 + LETTER_TOLERANCE)))
             {
                 items[i].box = both;
                 items[i].size += items[j].size;
@@ -425,10 +431,17 @@ static int split_letter(const Image *image, Rect box, int typical,
         }
         if (cut < 0)
             continue;
-        parts[count++] = (Rect){start, box.y, cut - start, box.height};
+        Rect part = {start, box.y, cut - start, box.height};
+        if (part.width > SPLIT_AGAIN * typical)
+            count += split_letter(image, part, typical, parts + count);
+        else
+            parts[count++] = part;
         start = cut;
     }
-    parts[count++] = (Rect){start, box.y, end - start, box.height};
+    Rect last = {start, box.y, end - start, box.height};
+    if (start > box.x && last.width > SPLIT_AGAIN * typical)
+        return count + split_letter(image, last, typical, parts + count);
+    parts[count++] = last;
     return count;
 }
 
@@ -632,7 +645,7 @@ WordList *segment_words(const Image *image, Rect grid)
         height = median_of(heights, n);
 
     if (ok)
-        kept = merge_fragments(items, kept, height);
+        kept = merge_fragments(items, kept, height, 0);
     n = 0;
     for (size_t i = 0; ok && i < kept; i++)
         if (items[i].size >= LETTER_MIN_SIZE &&
@@ -758,7 +771,7 @@ LetterGrid *segment_grid_letters(const Image *image, Rect grid)
         }
     int height = median_of(heights, kept);
     if (ok)
-        kept = merge_fragments(items, kept, height);
+        kept = merge_fragments(items, kept, height, 1);
     size_t n = 0;
     for (size_t i = 0; ok && i < kept; i++)
         if (abs(items[i].box.height - height) <= LETTER_TOLERANCE * height)

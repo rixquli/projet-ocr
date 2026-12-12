@@ -341,7 +341,7 @@ digitize_thread(GTask *task, gpointer source_object, gpointer task_data, GCancel
   }
 
   // Neural network on every letter
-  init_ocr("core/data/weights.bin");
+  init_ocr(WEIGHTS_FILE);
 
   // Init data structure
   int rows = letters->rows;

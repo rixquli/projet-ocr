@@ -87,7 +87,8 @@ The grid box comes from the borders when there are some, otherwise from the
 rows of letters with the same ends. Outside it, the components with the
 height of the list letters are grouped into words by a horizontal smearing,
 read column by column, then from top to bottom. Wide components are cut
-where few pixels join two letters, round bullets lined up in front of the
+where few pixels join two letters, a part still wider than 1.4 letters is cut
+again, round bullets lined up in front of the
 words are dropped, and words of a single letter are ignored. Letters are
 saved as word_WORD_LETTER.png, and words.png shows one color per word with
 its letters boxed in red. `--word-list` cannot be used with `--words`.
