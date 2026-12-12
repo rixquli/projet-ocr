@@ -74,7 +74,9 @@ returned as a WordList and saved as word_WORD_LETTER.png. Touching letters
 are not split yet. The grid detector assumes long, dark, straight borders.
 When there are none, `--grid` falls back on the letters: the grid box is the
 largest block of rows of letters with the same ends, the letters are sorted
-into rows and columns, and an empty cell is saved as a white image.
+into rows and columns, and an empty cell is saved as a white image. A column
+or row with letters in fewer than half of its cells is dropped: it is made of
+pieces of faint grid lines.
 
 To detect the word list automatically, even with no grid lines, titles,
 pictures or a list in several columns:

@@ -21,6 +21,7 @@
 #define BULLET_ROUND 0.2
 #define BULLET_GAP 1.5
 #define BULLET_MIN_ALIGNED 3
+#define GRID_MIN_FILL 0.5
 
 typedef struct
 {
@@ -706,6 +707,38 @@ static LetterGrid *fill_grid(const Image *image, const Rect *cells,
     return grid;
 }
 
+static int drop_sparse(Rect *cells, int *rows, int *columns)
+{
+    int height = *rows, width = *columns, kept = 0;
+    int *filled = calloc((size_t)height + (size_t)width, sizeof(*filled));
+    if (!filled)
+        return 0;
+    int *in_row = filled + width;
+    for (int r = 0; r < height; r++)
+        for (int c = 0; c < width; c++)
+            filled[c] += cells[(size_t)r * width + c].width > 0;
+    for (int c = 0; c < width; c++)
+        kept += filled[c] >= GRID_MIN_FILL * height;
+    for (int r = 0; r < height; r++)
+        for (int c = 0; c < width; c++)
+            in_row[r] += filled[c] >= GRID_MIN_FILL * height &&
+                         cells[(size_t)r * width + c].width > 0;
+    size_t k = 0;
+    *rows = 0;
+    for (int r = 0; r < height; r++)
+    {
+        if (in_row[r] < GRID_MIN_FILL * kept)
+            continue;
+        (*rows)++;
+        for (int c = 0; c < width; c++)
+            if (filled[c] >= GRID_MIN_FILL * height)
+                cells[k++] = cells[(size_t)r * width + c];
+    }
+    *columns = kept;
+    free(filled);
+    return 1;
+}
+
 // Letters of a grid without lines, white images for the empty cells
 // -> returns NULL on failure
 LetterGrid *segment_grid_letters(const Image *image, Rect grid)
@@ -765,6 +798,8 @@ LetterGrid *segment_grid_letters(const Image *image, Rect grid)
         *cell = cell->width ? merge_boxes(*cell, pieces[i].box)
                             : pieces[i].box;
     }
+    if (ok && n)
+        ok = drop_sparse(cells, &rows, &columns);
     LetterGrid *letters = NULL;
     if (ok && rows && columns)
         letters = fill_grid(image, cells, rows, columns, grid);
