@@ -51,6 +51,7 @@ WordList *segment_word_list(const Image *image, Rect grid);
 void word_list_free(WordList *list);
 
 int segment_grid_box(const Image *image, Rect *grid);
+LetterGrid *segment_grid_letters(const Image *image, Rect grid);
 WordList *segment_words(const Image *image, Rect grid);
 
 // Saving as PNG is in segment_save.h (needs SDL)

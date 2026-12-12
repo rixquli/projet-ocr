@@ -655,3 +655,123 @@ WordList *segment_words(const Image *image, Rect grid)
     }
     return list;
 }
+
+static int find_column(const Rect *spans, int columns, Rect box)
+{
+    int x = box.x + box.width / 2;
+    for (int c = 0; c < columns; c++)
+        if (x >= spans[c].x && x < spans[c].x + spans[c].width)
+            return c;
+    return 0;
+}
+
+static LetterGrid *fill_grid(const Image *image, const Rect *cells,
+                             int rows, int columns, Rect area)
+{
+    LetterGrid *grid = calloc(1, sizeof(*grid));
+    if (!grid)
+        return NULL;
+    grid->rows = rows;
+    grid->columns = columns;
+    grid->area = area;
+    grid->letters = calloc((size_t)rows, sizeof(*grid->letters));
+    int ok = grid->letters != NULL, empty = 0;
+    for (int row = 0; ok && row < rows; row++)
+    {
+        grid->letters[row] = calloc((size_t)columns,
+                                    sizeof(*grid->letters[row]));
+        ok = grid->letters[row] != NULL;
+        for (int col = 0; ok && col < columns; col++)
+        {
+            Rect cell = cells[(size_t)row * columns + col];
+            Image **letter = &grid->letters[row][col];
+            if (cell.width)
+                *letter = image_letter(image, cell.x, cell.y, cell.width,
+                                       cell.height);
+            if (!*letter)
+            {
+                empty++;
+                *letter = image_create(28, 28);
+            }
+            ok = *letter != NULL;
+        }
+    }
+    if (!ok)
+    {
+        letter_grid_free(grid);
+        return NULL;
+    }
+    if (empty)
+        printf("Grid without lines: %d empty cells\n", empty);
+    return grid;
+}
+
+// Letters of a grid without lines, white images for the empty cells
+// -> returns NULL on failure
+LetterGrid *segment_grid_letters(const Image *image, Rect grid)
+{
+    Component *items;
+    size_t count, kept = 0;
+    if (!image_components(image, grid, &items, &count))
+        return NULL;
+    int *heights = malloc((count ? count : 1) * sizeof(*heights));
+    Piece *pieces = malloc((count ? count : 1) * sizeof(*pieces));
+    int ok = heights && pieces;
+    for (size_t i = 0; ok && i < count; i++)
+        if (items[i].size >= LETTER_MIN_SIZE)
+        {
+            heights[kept] = items[i].box.height;
+            items[kept++] = items[i];
+        }
+    int height = median_of(heights, kept);
+    if (ok)
+        kept = merge_fragments(items, kept, height);
+    size_t n = 0;
+    for (size_t i = 0; ok && i < kept; i++)
+        if (abs(items[i].box.height - height) <= LETTER_TOLERANCE * height)
+            pieces[n++] = (Piece){items[i].box, 0};
+    free(items);
+    free(heights);
+
+    int rows = 0, columns = 0;
+    Rect *spans = NULL, *cells = NULL;
+    if (ok && n)
+    {
+        qsort(pieces, n, sizeof(*pieces), piece_by_left);
+        number_columns(pieces, n);
+        columns = pieces[n - 1].line + 1;
+        spans = malloc((size_t)columns * sizeof(*spans));
+        ok = spans != NULL;
+    }
+    for (size_t i = 0; ok && i < n; i++)
+    {
+        int c = pieces[i].line;
+        Rect box = pieces[i].box;
+        spans[c] = i && pieces[i - 1].line == c ? merge_boxes(spans[c], box)
+                                                : box;
+    }
+    if (ok && n)
+    {
+        qsort(pieces, n, sizeof(*pieces), by_middle);
+        number_lines(pieces, n);
+        rows = pieces[n - 1].line + 1;
+        cells = calloc((size_t)rows * (size_t)columns, sizeof(*cells));
+        ok = cells != NULL;
+    }
+    for (size_t i = 0; ok && i < n; i++)
+    {
+        Rect *cell = &cells[(size_t)pieces[i].line * columns +
+                            find_column(spans, columns, pieces[i].box)];
+        *cell = cell->width ? merge_boxes(*cell, pieces[i].box)
+                            : pieces[i].box;
+    }
+    LetterGrid *letters = NULL;
+    if (ok && rows && columns)
+        letters = fill_grid(image, cells, rows, columns, grid);
+    else if (ok)
+        fprintf(stderr, "No letter in the grid.\n");
+    free(pieces);
+    free(spans);
+    free(cells);
+    return letters;
+}

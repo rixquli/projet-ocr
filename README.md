@@ -72,6 +72,9 @@ Image, saved as grid_ROW_COLUMN.png. The word list is everything outside the
 grid with the height of a letter, grouped into lines, then into words. It is
 returned as a WordList and saved as word_WORD_LETTER.png. Touching letters
 are not split yet. The grid detector assumes long, dark, straight borders.
+When there are none, `--grid` falls back on the letters: the grid box is the
+largest block of rows of letters with the same ends, the letters are sorted
+into rows and columns, and an empty cell is saved as a white image.
 
 To detect the word list automatically, even with no grid lines, titles,
 pictures or a list in several columns:

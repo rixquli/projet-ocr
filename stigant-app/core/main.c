@@ -108,19 +108,20 @@ static int parse(int argc, char **argv, Options *options)
            !(options->words && options->word_list);
 }
 
-static int save_word_list(const Image *image, const char *directory)
+static LetterGrid *find_grid(const Image *image)
 {
-    Rect grid;
     LetterGrid *letters = segment_grid(image);
-    int found = letters != NULL;
-    if (found)
-        grid = letters->area;
-    letter_grid_free(letters);
-    if (!found && !segment_grid_box(image, &grid))
-    {
-        fprintf(stderr, "Grid not found: no word list.\n");
-        return 0;
-    }
+    Rect area;
+    if (!letters && segment_grid_box(image, &area))
+        letters = segment_grid_letters(image, area);
+    if (!letters)
+        fprintf(stderr, "Grid not found.\n");
+    return letters;
+}
+
+static int save_word_list(const Image *image, Rect grid,
+                          const char *directory)
+{
     WordList *list = segment_words(image, grid);
     if (!list)
         return 0;
@@ -138,11 +139,11 @@ static int segment(const Image *image, const Options *options,
                    const char *directory)
 {
     int ok = 1;
-    if (options->grid)
+    if (options->grid || options->word_list)
     {
-        LetterGrid *letters = segment_grid(image);
+        LetterGrid *letters = find_grid(image);
         ok = letters != NULL;
-        if (ok)
+        if (ok && options->grid)
         {
             printf("Grid: %d rows, %d columns\n", letters->rows,
                    letters->columns);
@@ -159,10 +160,10 @@ static int segment(const Image *image, const Options *options,
             }
             word_list_free(list);
         }
+        if (ok && options->word_list)
+            ok = save_word_list(image, letters->area, directory);
         letter_grid_free(letters);
     }
-    if (ok && options->word_list)
-        ok = save_word_list(image, directory);
     if (ok && options->components)
     {
         ComponentList *components = segment_components(image, options->area);
