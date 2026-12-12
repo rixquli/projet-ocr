@@ -21,9 +21,18 @@ demo: core
 	    horizontal hello world epita
 	@echo "== demo/solved.pdf"
 
+# Code style (.clang-format): 80 columns max, no trailing whitespace
+FORMAT_FILES = $(shell git ls-files '*.c' '*.h')
+
+format:
+	clang-format -i $(FORMAT_FILES)
+
+check-format:
+	clang-format --dry-run --Werror $(FORMAT_FILES)
+
 clean:
 	$(MAKE) -C $(CORE) clean
 	$(MAKE) -C stigant-app clean
 	rm -rf demo
 
-.PHONY: all core app demo clean
+.PHONY: all core app demo format check-format clean
