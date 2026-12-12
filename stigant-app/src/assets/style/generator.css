@@ -185,162 +185,65 @@
   color: @text;
 }
 
-.stigant .dot.c0 {
-  background-color: #0ea5e9;
-}
+@define-color stigant_c0  #0ea5e9;
+@define-color stigant_c1  #8b5cf6;
+@define-color stigant_c2  #10b981;
+@define-color stigant_c3  #f97316;
+@define-color stigant_c4  #ec4899;
+@define-color stigant_c5  #6366f1;
+@define-color stigant_c6  #eab308;
+@define-color stigant_c7  #ef4444;
+@define-color stigant_c8  #14b8a6;
+@define-color stigant_c9  #84cc16;
+@define-color stigant_c10 #d946ef;
+@define-color stigant_c11 #1e40af;
+@define-color stigant_c12 #92400e;
+@define-color stigant_c13 #166534;
+@define-color stigant_c14 #9d174d;
+@define-color stigant_c15 #64748b;
+@define-color stigant_c16 #0891b2;
+@define-color stigant_c17 #4c1d95;
+@define-color stigant_c18 #4d7c0f;
+@define-color stigant_c19 #fb7185;
 
-.stigant .dot.c1 {
-  background-color: #8b5cf6;
-}
+.stigant .dot.c0  { background-color: @stigant_c0; }
+.stigant .dot.c1  { background-color: @stigant_c1; }
+.stigant .dot.c2  { background-color: @stigant_c2; }
+.stigant .dot.c3  { background-color: @stigant_c3; }
+.stigant .dot.c4  { background-color: @stigant_c4; }
+.stigant .dot.c5  { background-color: @stigant_c5; }
+.stigant .dot.c6  { background-color: @stigant_c6; }
+.stigant .dot.c7  { background-color: @stigant_c7; }
+.stigant .dot.c8  { background-color: @stigant_c8; }
+.stigant .dot.c9  { background-color: @stigant_c9; }
+.stigant .dot.c10 { background-color: @stigant_c10; }
+.stigant .dot.c11 { background-color: @stigant_c11; }
+.stigant .dot.c12 { background-color: @stigant_c12; }
+.stigant .dot.c13 { background-color: @stigant_c13; }
+.stigant .dot.c14 { background-color: @stigant_c14; }
+.stigant .dot.c15 { background-color: @stigant_c15; }
+.stigant .dot.c16 { background-color: @stigant_c16; }
+.stigant .dot.c17 { background-color: @stigant_c17; }
+.stigant .dot.c18 { background-color: @stigant_c18; }
+.stigant .dot.c19 { background-color: @stigant_c19; }
 
-.stigant .dot.c2 {
-  background-color: #10b981;
-}
-
-.stigant .dot.c3 {
-  background-color: #f97316;
-}
-
-.stigant .dot.c4 {
-  background-color: #ec4899;
-}
-
-.stigant .dot.c5 {
-  background-color: #6366f1;
-}
-
-.stigant .dot.c6 {
-  background-color: #eab308;
-}
-
-.stigant .dot.c7 {
-  background-color: #ef4444;
-}
-
-.stigant .dot.c8 {
-  background-color: #14b8a6;
-}
-
-.stigant .dot.c9 {
-  background-color: #84cc16;
-}
-
-.stigant .dot.c10 {
-  background-color: #d946ef;
-}
-
-.stigant .dot.c11 {
-  background-color: #1e40af;
-}
-
-.stigant .dot.c12 {
-  background-color: #92400e;
-}
-
-.stigant .dot.c13 {
-  background-color: #166534;
-}
-
-.stigant .dot.c14 {
-  background-color: #9d174d;
-}
-
-.stigant .dot.c15 {
-  background-color: #64748b;
-}
-
-.stigant .dot.c16 {
-  background-color: #0891b2;
-}
-
-.stigant .dot.c17 {
-  background-color: #4c1d95;
-}
-
-.stigant .dot.c18 {
-  background-color: #4d7c0f;
-}
-
-.stigant .dot.c19 {
-  background-color: #fb7185;
-}
-
-.stigant .letter-grid.solved label.hit.c0 {
-  background-color: alpha(#0ea5e9, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c1 {
-  background-color: alpha(#8b5cf6, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c2 {
-  background-color: alpha(#10b981, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c3 {
-  background-color: alpha(#f97316, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c4 {
-  background-color: alpha(#ec4899, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c5 {
-  background-color: alpha(#6366f1, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c6 {
-  background-color: alpha(#eab308, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c7 {
-  background-color: alpha(#ef4444, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c8 {
-  background-color: alpha(#14b8a6, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c9 {
-  background-color: alpha(#84cc16, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c10 {
-  background-color: alpha(#d946ef, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c11 {
-  background-color: alpha(#1e40af, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c12 {
-  background-color: alpha(#92400e, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c13 {
-  background-color: alpha(#166534, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c14 {
-  background-color: alpha(#9d174d, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c15 {
-  background-color: alpha(#64748b, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c16 {
-  background-color: alpha(#0891b2, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c17 {
-  background-color: alpha(#4c1d95, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c18 {
-  background-color: alpha(#4d7c0f, 0.18);
-}
-
-.stigant .letter-grid.solved label.hit.c19 {
-  background-color: alpha(#fb7185, 0.18);
-}
+.stigant .letter-grid.solved label.hit.c0  { background-color: alpha(@stigant_c0, 0.18); }
+.stigant .letter-grid.solved label.hit.c1  { background-color: alpha(@stigant_c1, 0.18); }
+.stigant .letter-grid.solved label.hit.c2  { background-color: alpha(@stigant_c2, 0.18); }
+.stigant .letter-grid.solved label.hit.c3  { background-color: alpha(@stigant_c3, 0.18); }
+.stigant .letter-grid.solved label.hit.c4  { background-color: alpha(@stigant_c4, 0.18); }
+.stigant .letter-grid.solved label.hit.c5  { background-color: alpha(@stigant_c5, 0.18); }
+.stigant .letter-grid.solved label.hit.c6  { background-color: alpha(@stigant_c6, 0.18); }
+.stigant .letter-grid.solved label.hit.c7  { background-color: alpha(@stigant_c7, 0.18); }
+.stigant .letter-grid.solved label.hit.c8  { background-color: alpha(@stigant_c8, 0.18); }
+.stigant .letter-grid.solved label.hit.c9  { background-color: alpha(@stigant_c9, 0.18); }
+.stigant .letter-grid.solved label.hit.c10 { background-color: alpha(@stigant_c10, 0.18); }
+.stigant .letter-grid.solved label.hit.c11 { background-color: alpha(@stigant_c11, 0.18); }
+.stigant .letter-grid.solved label.hit.c12 { background-color: alpha(@stigant_c12, 0.18); }
+.stigant .letter-grid.solved label.hit.c13 { background-color: alpha(@stigant_c13, 0.18); }
+.stigant .letter-grid.solved label.hit.c14 { background-color: alpha(@stigant_c14, 0.18); }
+.stigant .letter-grid.solved label.hit.c15 { background-color: alpha(@stigant_c15, 0.18); }
+.stigant .letter-grid.solved label.hit.c16 { background-color: alpha(@stigant_c16, 0.18); }
+.stigant .letter-grid.solved label.hit.c17 { background-color: alpha(@stigant_c17, 0.18); }
+.stigant .letter-grid.solved label.hit.c18 { background-color: alpha(@stigant_c18, 0.18); }
+.stigant .letter-grid.solved label.hit.c19 { background-color: alpha(@stigant_c19, 0.18); }

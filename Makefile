@@ -4,7 +4,7 @@ IMAGES = level_1_image_1 level_1_image_2 level_2_image_1
 all: core app
 
 core:
-	$(MAKE) -C $(CORE) all export_pdf
+	$(MAKE) -C $(CORE) all
 
 app:
 	$(MAKE) -C stigant-app
@@ -17,9 +17,6 @@ demo: core
 	    $(CORE)/ocr $(CORE)/data/test_images/$$image.png demo/$$image \
 	        --auto --words || exit 1; \
 	done
-	$(CORE)/export_pdf demo/solved.pdf $(CORE)/data/test_images/grid.txt \
-	    horizontal hello world epita
-	@echo "== demo/solved.pdf"
 
 clean:
 	$(MAKE) -C $(CORE) clean

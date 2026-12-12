@@ -23,10 +23,6 @@ ocr: $(OBJECTS)
 %.o: %.c $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
-# PDF export demo, no library needed
-export_pdf: export/main.c export/export.c export/export.h
-	$(CC) $(CFLAGS) -Iexport export/main.c export/export.c -o $@ -lm
-
 solver: solver/solver.c solver/main.c solver/solver.h
 	$(CC) $(CFLAGS) solver/main.c solver/solver.c -o solver/solver
 
@@ -48,6 +44,6 @@ nxor: neural_network/nxor.c
 	$(CC) $(NN_CFLAGS) $< -o $@ $(NN_LDLIBS)
 
 clean:
-	rm -f $(OBJECTS) ocr export_pdf solver/solver neural_network/csv.o neural_network_app ocr_nn nxor grid_gen
+	rm -f $(OBJECTS) ocr solver/solver neural_network/csv.o neural_network_app ocr_nn nxor grid_gen
 
 .PHONY: all clean solver nn

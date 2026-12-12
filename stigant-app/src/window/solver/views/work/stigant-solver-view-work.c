@@ -242,9 +242,13 @@ void on_click_export(GtkButton *button, gpointer user_data)
 
     if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT)
     {
-        char *path = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
-        if (!stigant_solver_controller_export_pdf(stigant_solver_get_controller(self), path))
+        char  *path     = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
+        GList *children = gtk_container_get_children(GTK_CONTAINER(stigant_solver_lookup(self, "solve_work", "grid_slot")));
+        GtkWidget *grid = children ? GTK_WIDGET(children->data) : NULL;
+
+        if (!stigant_solver_controller_export_pdf(stigant_solver_get_controller(self), grid, path))
             stigant_solver_show_error(self, "L'export PDF a échoué");
+        g_list_free(children);
         g_free(path);
     }
     gtk_widget_destroy(dialog);

@@ -90,7 +90,7 @@
                   </object>
                 </child>
                 <child>
-                  <object class="GtkButton">
+                  <object class="GtkButton" id="export_btn">
                     <style><class name="pill"/><class name="dark"/></style>
                     <child>
                       <object class="GtkBox">
