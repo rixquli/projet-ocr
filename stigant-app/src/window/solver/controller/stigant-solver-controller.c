@@ -7,7 +7,7 @@
 #include "segment.h"
 #include "ocr.h"
 #include "solver.h"
-#include "export.h"
+#include "export-pdf.h"
 
 #include <stdlib.h>
 
@@ -437,10 +437,59 @@ void stigant_solver_controller_start_digitize(StigantSolverController *self)
 }
 
 // RESULT
-int stigant_solver_controller_export_pdf(StigantSolverController *self, const char *path)
+
+typedef struct
 {
-  // TODO
-  return 0;
+  PdfExport *export;
+  char      *path;
+} ExportTaskData;
+
+static void
+export_task_data_free(gpointer data)
+{
+  ExportTaskData *task_data = data;
+  pdf_export_free(task_data->export);
+  g_free(task_data->path);
+  free(task_data);
+}
+
+static void
+export_pdf_thread(GTask *task, gpointer source_object, gpointer task_data, GCancellable *cancellable)
+{
+  ExportTaskData *data = task_data;
+  g_task_return_boolean(task, pdf_export_write(data->export, data->path));
+}
+
+static void
+on_export_pdf_done(GObject *source_object, GAsyncResult *result, gpointer user_data)
+{
+  StigantSolverController *self = STIGANT_SOLVER_CONTROLLER(source_object);
+  if (!g_task_propagate_boolean(G_TASK(result), NULL))
+    stigant_solver_model_set_error(self->model, "L'export PDF a échoué");
+}
+
+
+int stigant_solver_controller_export_pdf(StigantSolverController *self, GtkWidget *grid, const char *path)
+{
+  SolverResult *res = stigant_solver_model_get_result(self->model);
+  if (res == NULL || grid == NULL)
+    return 0;
+
+  char **words = calloc(res->nb_words + 1, sizeof(char *));
+  for (int i = 0; i < res->nb_words; i++)
+    words[i] = res->words[i].text;
+
+  ExportTaskData *data = calloc(1, sizeof(ExportTaskData));
+  data->export = pdf_export_prepare(grid, "Grille résolue", words, res->nb_words);
+  data->path   = g_strdup(path);
+  free(words);
+
+  GTask *task = g_task_new(self, NULL, on_export_pdf_done, NULL);
+  g_task_set_task_data(task, data, export_task_data_free);
+  g_task_run_in_thread(task, export_pdf_thread);
+  g_object_unref(task);
+
+  return 1;
 }
 
 void stigant_solver_controller_new_image(StigantSolverController *self)

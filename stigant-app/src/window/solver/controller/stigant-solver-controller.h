@@ -24,5 +24,5 @@ void stigant_solver_controller_auto_angle(StigantSolverController *self);
 void stigant_solver_controller_start_digitize(StigantSolverController *self);
 
 // Result
-int  stigant_solver_controller_export_pdf(StigantSolverController *self, const char *path);
+int  stigant_solver_controller_export_pdf(StigantSolverController *self, GtkWidget *grid, const char *path);
 void stigant_solver_controller_new_image(StigantSolverController *self);

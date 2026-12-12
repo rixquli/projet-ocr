@@ -41,8 +41,10 @@ static void usage(const char *program)
     fprintf(stderr, "  --median             Median filter against grain\n");
     fprintf(stderr, "  --rotate DEGREES     Rotate clockwise\n");
     fprintf(stderr, "  --auto               Estimate correction angle\n");
+    fprintf(stderr, "  --auto-letters       Estimate it from the letters\n");
     fprintf(stderr, "  --grid               Extract a bordered grid\n");
     fprintf(stderr, "  --words              Also extract the word list\n");
+    fprintf(stderr, "  --word-list          Detect and extract the list\n");
     fprintf(stderr, "  --components X Y W H Extract components in a region\n");
 }
 
@@ -51,13 +53,14 @@ typedef struct
     PreprocessOptions preprocess;
     int grid;
     int words;
+    int word_list;
     int components;
     Rect area;
 } Options;
 
 static int parse(int argc, char **argv, Options *options)
 {
-    *options = (Options){{BINARIZE_SAUVOLA, 0, 0, 0, 0}, 0, 0, 0,
+    *options = (Options){{BINARIZE_SAUVOLA, 0, 0, 0, 0, 0}, 0, 0, 0, 0,
                          {0, 0, 0, 0}};
     PreprocessOptions *pre = &options->preprocess;
     for (int i = 3; i < argc; i++)
@@ -80,10 +83,14 @@ static int parse(int argc, char **argv, Options *options)
         }
         else if (!strcmp(argv[i], "--auto"))
             pre->auto_rotate = 1;
+        else if (!strcmp(argv[i], "--auto-letters"))
+            pre->auto_letters = 1;
         else if (!strcmp(argv[i], "--grid"))
             options->grid = 1;
         else if (!strcmp(argv[i], "--words"))
             options->grid = options->words = 1;
+        else if (!strcmp(argv[i], "--word-list"))
+            options->word_list = 1;
         else if (!strcmp(argv[i], "--components") && i + 4 < argc)
         {
             Rect *area = &options->area;
@@ -97,18 +104,46 @@ static int parse(int argc, char **argv, Options *options)
         else
             return 0;
     }
-    return 1;
+    return !(pre->auto_rotate && pre->auto_letters) &&
+           !(options->words && options->word_list);
+}
+
+static LetterGrid *find_grid(const Image *image)
+{
+    LetterGrid *letters = segment_grid(image);
+    Rect area;
+    if (!letters && segment_grid_box(image, &area))
+        letters = segment_grid_letters(image, area);
+    if (!letters)
+        fprintf(stderr, "Grid not found.\n");
+    return letters;
+}
+
+static int save_word_list(const Image *image, Rect grid,
+                          const char *directory)
+{
+    WordList *list = segment_words(image, grid);
+    if (!list)
+        return 0;
+    printf("Word list: %d words, letters:", list->count);
+    for (int i = 0; i < list->count; i++)
+        printf(" %d", list->words[i].length);
+    printf("\n");
+    int ok = word_list_save(list, directory) &&
+             word_list_debug_save(image, list, directory);
+    word_list_free(list);
+    return ok;
 }
 
 static int segment(const Image *image, const Options *options,
                    const char *directory)
 {
     int ok = 1;
-    if (options->grid)
+    if (options->grid || options->word_list)
     {
-        LetterGrid *letters = segment_grid(image);
+        LetterGrid *letters = find_grid(image);
         ok = letters != NULL;
-        if (ok)
+        if (ok && options->grid)
         {
             printf("Grid: %d rows, %d columns\n", letters->rows,
                    letters->columns);
@@ -125,6 +160,8 @@ static int segment(const Image *image, const Options *options,
             }
             word_list_free(list);
         }
+        if (ok && options->word_list)
+            ok = save_word_list(image, letters->area, directory);
         letter_grid_free(letters);
     }
     if (ok && options->components)
@@ -165,12 +202,18 @@ int main(int argc, char **argv)
     {
         double angle = 0;
         Image *image = NULL;
-        PreprocessSteps steps = {NULL, NULL};
+        PreprocessSteps steps = {NULL, NULL, NULL, NULL};
         if (image_save_in(gray, argv[2], "gray.png"))
             image = preprocess(gray, &options.preprocess, &steps, &angle);
         // The steps are saved here: preprocess only computes them
         if (image && (!image_save_in(steps.contrast, argv[2], "contrast.png") ||
                       !image_save_in(steps.binary, argv[2], "binary.png") ||
+                      (steps.letters &&
+                       !image_save_in(steps.letters, argv[2],
+                                      "components.png")) ||
+                      (steps.rotated_gray &&
+                       !image_save_in(steps.rotated_gray, argv[2],
+                                      "rotated_auto.png")) ||
                       !image_save_in(image, argv[2], "rotated.png")))
         {
             image_free(image);

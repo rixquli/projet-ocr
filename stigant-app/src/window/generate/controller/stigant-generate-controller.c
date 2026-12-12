@@ -1,7 +1,10 @@
 #include "window/generate/controller/stigant-generate-controller.h"
 #include "window/generate/model/stigant-generate-model.h"
 
+#include "export-pdf.h"
+
 #include <stdlib.h>
+#include <string.h>
 
 
 
@@ -120,9 +123,63 @@ on_generate_grid_done(GObject *source_object, GAsyncResult *result, gpointer use
   stigant_generate_model_set_step(self->model, STIGANT_GENERATE_RESULT);
 }
 
+// EXPORT PDF
+
+typedef struct
+{
+  PdfExport *export;
+  char      *path;
+} ExportTaskData;
+
+static void
+export_task_data_free(gpointer data)
+{
+  ExportTaskData *task_data = data;
+  pdf_export_free(task_data->export);
+  g_free(task_data->path);
+  free(task_data);
+}
+
+static void
+export_pdf_thread(GTask *task, gpointer source_object, gpointer task_data, GCancellable *cancellable)
+{
+  ExportTaskData *data = task_data;
+  g_task_return_boolean(task, pdf_export_write(data->export, data->path));
+}
+
+static void
+on_export_pdf_done(GObject *source_object, GAsyncResult *result, gpointer user_data)
+{
+  if (!g_task_propagate_boolean(G_TASK(result), NULL))
+    g_warning("L'export PDF a échoué");
+}
+
+int stigant_generate_controller_export_pdf(StigantGenerateController *self, GtkWidget *grille, const char *path)
+{
+  GeneratedGrid *generated = stigant_generate_model_get_generate_grid(self->model);
+  if (generated == NULL || grille == NULL || path == NULL)
+    return 0;
+
+  char **words = calloc(generated->word_amount + 1, sizeof(char *));
+  for (int i = 0; i < generated->word_amount; i++)
+    words[i] = generated->words[i].word;
+
+  ExportTaskData *data = calloc(1, sizeof(ExportTaskData));
+  data->export = pdf_export_prepare(grille, stigant_generate_model_get_title(self->model), words, generated->word_amount);
+  data->path   = g_strdup(path);
+  free(words);
+
+  GTask *task = g_task_new(self, NULL, on_export_pdf_done, NULL);
+  g_task_set_task_data(task, data, export_task_data_free);
+  g_task_run_in_thread(task, export_pdf_thread);
+  g_object_unref(task);
+
+  return 1;
+}
+
 int stigant_generate_controller_on_generate_clicked(StigantGenerateController *self){
 
-    if (stigant_generate_model_get_nb_words(self->model) < 2)
+    if (stigant_generate_model_get_nb_words(self->model) < 3)
     {
       return 0;
     }

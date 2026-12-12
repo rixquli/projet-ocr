@@ -40,6 +40,51 @@ Image *image_rotate(const Image *image, double degrees)
     return output;
 }
 
+static double pixel_or_white(const Image *image, int x, int y)
+{
+    if (x < 0 || y < 0 || x >= image->width || y >= image->height)
+        return 255;
+    return image->pixels[(size_t)y * image->width + x];
+}
+
+// Same as image_rotate, with bilinear interpolation
+Image *image_rotate_bilinear(const Image *image, double degrees)
+{
+    double angle = degrees * PI / 180.0;
+    double c = cos(angle), s = sin(angle);
+    double new_width = ceil(fabs(image->width * c) +
+                            fabs(image->height * s) - 1e-9);
+    double new_height = ceil(fabs(image->height * c) +
+                             fabs(image->width * s) - 1e-9);
+    if (new_width > INT_MAX || new_height > INT_MAX)
+        return NULL;
+
+    Image *output = image_create((int)new_width, (int)new_height);
+    if (!output)
+        return NULL;
+
+    double old_x = (image->width - 1) / 2.0;
+    double old_y = (image->height - 1) / 2.0;
+    double new_x = (output->width - 1) / 2.0;
+    double new_y = (output->height - 1) / 2.0;
+    for (int y = 0; y < output->height; y++)
+        for (int x = 0; x < output->width; x++)
+        {
+            double dx = x - new_x, dy = y - new_y;
+            double fx = c * dx + s * dy + old_x;
+            double fy = -s * dx + c * dy + old_y;
+            int x0 = (int)floor(fx), y0 = (int)floor(fy);
+            double u = fx - x0, v = fy - y0;
+            double top = (1 - u) * pixel_or_white(image, x0, y0) +
+                         u * pixel_or_white(image, x0 + 1, y0);
+            double bottom = (1 - u) * pixel_or_white(image, x0, y0 + 1) +
+                            u * pixel_or_white(image, x0 + 1, y0 + 1);
+            output->pixels[(size_t)y * output->width + x] =
+                (unsigned char)lround((1 - v) * top + v * bottom);
+        }
+    return output;
+}
+
 // Sharpness of the horizontal projection after rotating by degrees
 static double projection_score(const Image *image, double degrees)
 {

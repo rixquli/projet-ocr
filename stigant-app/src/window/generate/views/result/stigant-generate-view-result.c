@@ -25,6 +25,13 @@ void stigant_generate_setup_result(StigantGenerate *self)
         G_CALLBACK(on_back_clicked),
         self);
 
+    // Export button
+    g_signal_connect(
+        stigant_generate_lookup(self, "gen_result", "export_btn"),
+        "clicked",
+        G_CALLBACK(on_export_clicked),
+        self);
+
     // Shuffle button : same generation as the onboarding button
     g_signal_connect(
         stigant_generate_lookup(self, "gen_result", "shuffle_btn"),
@@ -44,7 +51,7 @@ void stigant_generate_setup_result(StigantGenerate *self)
         self);
 }
 
-static const int DROW[8] = {0, 0, 1, -1, -1, -1, 1, 1}; // g d b h hg hd bg bd
+static const int DROW[8] = {0, 0, 1, -1, -1, -1, 1, 1}; // left right down up up-left up-right down-left down-right
 static const int DCOL[8] = {-1, 1, 0, 0, -1, 1, -1, 1};
 
 static void
@@ -114,4 +121,30 @@ void on_back_clicked(GtkButton *button, gpointer user_data)
 {
     StigantGenerate *self = STIGANT_GENERATE(user_data);
     stigant_generate_controller_on_back(stigant_generate_get_controller(self));
+}
+
+// BUTTON EXPORT VIEW
+void on_export_clicked(GtkButton *button, gpointer user_data)
+{
+    StigantGenerate *self = STIGANT_GENERATE(user_data);
+
+    GtkWidget *dialog = gtk_file_chooser_dialog_new("Exporter en PDF",
+                                                    GTK_WINDOW(gtk_widget_get_toplevel(GTK_WIDGET(self))),
+                                                    GTK_FILE_CHOOSER_ACTION_SAVE,
+                                                    "Annuler", GTK_RESPONSE_CANCEL,
+                                                    "Exporter", GTK_RESPONSE_ACCEPT,
+                                                    NULL);
+    gtk_file_chooser_set_do_overwrite_confirmation(GTK_FILE_CHOOSER(dialog), TRUE);
+
+    char *name = g_strdup_printf("%s.pdf", stigant_generate_model_get_title(stigant_generate_get_model(self)));
+    gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(dialog), name);
+    g_free(name);
+
+    if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT)
+    {
+        char *path = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
+        stigant_generate_controller_export_pdf(stigant_generate_get_controller(self), get_current_grid(self), path);
+        g_free(path);
+    }
+    gtk_widget_destroy(dialog);
 }

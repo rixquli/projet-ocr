@@ -21,10 +21,11 @@ static size_t pixel_index(const Image *image, Rect area, size_t index)
 
 // Breadth-first search from start, pixels end up in queue -> returns size
 static size_t flood(const Image *image, Rect area, size_t start,
-                    unsigned char *seen, size_t *queue, Rect *box)
+                    unsigned char *seen, size_t *queue, Component *component)
 {
     size_t head = 0, tail = 0;
     int minx = area.width, maxx = -1, miny = area.height, maxy = -1;
+    double sum_x = 0, sum_y = 0;
     queue[tail++] = start;
     seen[start] = 1;
     while (head < tail)
@@ -32,6 +33,8 @@ static size_t flood(const Image *image, Rect area, size_t start,
         size_t current = queue[head++];
         int cx = (int)(current % (size_t)area.width);
         int cy = (int)(current / (size_t)area.width);
+        sum_x += cx;
+        sum_y += cy;
         if (cx < minx) minx = cx;
         if (cx > maxx) maxx = cx;
         if (cy < miny) miny = cy;
@@ -51,8 +54,11 @@ static size_t flood(const Image *image, Rect area, size_t start,
                 }
             }
     }
-    *box = (Rect){area.x + minx, area.y + miny,
-                  maxx - minx + 1, maxy - miny + 1};
+    component->box = (Rect){area.x + minx, area.y + miny,
+                            maxx - minx + 1, maxy - miny + 1};
+    component->size = tail;
+    component->cx = area.x + sum_x / (double)tail;
+    component->cy = area.y + sum_y / (double)tail;
     return tail;
 }
 
@@ -87,8 +93,7 @@ int image_components(const Image *image, Rect area, Component **components,
         if (seen[start] || image->pixels[pixel_index(image, area, start)])
             continue;
         Component component;
-        component.size = flood(image, area, start, seen, queue,
-                               &component.box);
+        flood(image, area, start, seen, queue, &component);
         if (*count == capacity)
         {
             capacity = capacity ? capacity * 2 : 64;
@@ -114,6 +119,11 @@ int image_components(const Image *image, Rect area, Component **components,
     return ok;
 }
 
+void component_array_free(Component *components)
+{
+    free(components);
+}
+
 // Erases the black components smaller than min_size -> returns 1 on success
 int image_remove_small(Image *image, size_t min_size)
 {
@@ -126,8 +136,8 @@ int image_remove_small(Image *image, size_t min_size)
     {
         if (seen[start] || image->pixels[start])
             continue;
-        Rect box;
-        size_t size = flood(image, area, start, seen, queue, &box);
+        Component component;
+        size_t size = flood(image, area, start, seen, queue, &component);
         if (size < min_size)
             for (size_t i = 0; i < size; i++)
                 image->pixels[queue[i]] = 255;

@@ -67,17 +67,10 @@
                 <property name="spacing">11</property>
                 <child>
                   <object class="GtkBox">
-                    <property name="valign">center</property>
-                    <style><class name="orb"/></style>
-                    <child><object class="GtkImage"><property name="resource">/org/stigant/App/icons/stigant-sparkle.svg</property><property name="hexpand">True</property></object></child>
-                  </object>
-                </child>
-                <child>
-                  <object class="GtkBox">
                     <property name="orientation">vertical</property>
                     <property name="valign">center</property>
                     <property name="hexpand">True</property>
-                    <style><class name="ab-txt"/></style>
+                    <style><class name="ab-txt"/><class name="no-orb"/></style>
                     <child><object class="GtkLabel"><property name="label">Prête à analyser</property><property name="xalign">0</property><style><class name="ab-title"/></style></object></child>
                   </object>
                 </child>

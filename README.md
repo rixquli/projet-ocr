@@ -47,6 +47,21 @@ Rotate clockwise by 15 degrees, or estimate a correction between -30 and 30
     ./ocr input.png output --rotate 15
     ./ocr input.png output --auto
 
+`--auto` relies on the dark lines of the grid. Without borders, use
+`--auto-letters` instead: the angle, between -45 and 45, comes from the
+alignment of the letters. The gray image is then rotated once, with bilinear
+interpolation, and made black and white again. components.png shows the
+letters used and rotated_auto.png the rotated gray image. With fewer than 30
+letters, only `--rotate` is applied. The two options cannot be combined:
+
+    ./ocr input.png output --auto-letters
+
+To check the estimate, skew_test turns a straight image from -40 to 40
+degrees and prints the expected and estimated corrections:
+
+    make skew_test
+    ./skew_test data/test_images/level_1_image_1.png
+
 Extract a grid with visible borders, and also the word list next to it:
 
     ./ocr input.png output --grid
@@ -57,6 +72,23 @@ Image, saved as grid_ROW_COLUMN.png. The word list is everything outside the
 grid with the height of a letter, grouped into lines, then into words. It is
 returned as a WordList and saved as word_WORD_LETTER.png. Touching letters
 are not split yet. The grid detector assumes long, dark, straight borders.
+When there are none, `--grid` falls back on the letters: the grid box is the
+largest block of rows of letters with the same ends, the letters are sorted
+into rows and columns, and an empty cell is saved as a white image.
+
+To detect the word list automatically, even with no grid lines, titles,
+pictures or a list in several columns:
+
+    ./ocr input.png output --auto-letters --word-list
+
+The grid box comes from the borders when there are some, otherwise from the
+rows of letters with the same ends. Outside it, the components with the
+height of the list letters are grouped into words by a horizontal smearing,
+read column by column, then from top to bottom. Wide components are cut
+where few pixels join two letters, round bullets lined up in front of the
+words are dropped, and words of a single letter are ignored. Letters are
+saved as word_WORD_LETTER.png, and words.png shows one color per word with
+its letters boxed in red. `--word-list` cannot be used with `--words`.
 
 To inspect connected components in a rectangular area of rotated.png:
 
@@ -72,15 +104,6 @@ automatically removed. `make clean` removes the executables and object files.
 
 From code, `preprocess()` in preprocessing/preprocessing.h runs the whole
 chain on a gray image.
-
-## Export
-
-`export_pdf()` in export/export.h writes the solved grid as an A4 PDF, with
-the found words circled. It needs no library. A demo reads a grid in the
-solver format and searches the words exactly:
-
-    make export_pdf
-    ./export_pdf solved.pdf grid.txt hello world
 
 ## Neural network
 
