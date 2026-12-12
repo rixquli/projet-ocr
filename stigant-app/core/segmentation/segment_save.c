@@ -1,7 +1,10 @@
 #include "segment_save.h"
 #include "image_io.h"
 
+#include <SDL.h>
+#include <SDL_image.h>
 #include <stdio.h>
+#include <string.h>
 
 // Saves the letters of the grid as PNG -> returns 1 on success
 int letter_grid_save(const LetterGrid *grid, const char *directory)
@@ -31,7 +34,7 @@ int word_list_save(const WordList *list, const char *directory)
         {
             char path[1024];
             int length = snprintf(path, sizeof(path),
-                                  "%s/word_%03d_%02d.png", directory, i, j);
+                                  "%s/word_%03d_%03d.png", directory, i, j);
             if (length < 0 || (size_t)length >= sizeof(path) ||
                 !image_save(list->words[i].letters[j], path))
             {
@@ -59,4 +62,65 @@ int component_list_save(const ComponentList *list, const char *directory)
             ok = 0;
     }
     return ok;
+}
+
+static void outline(SDL_Surface *surface, Rect box, int margin, Uint32 color)
+{
+    SDL_Rect sides[4] = {
+        {box.x - margin, box.y - margin, box.width + 2 * margin, 1},
+        {box.x - margin, box.y + box.height - 1 + margin,
+         box.width + 2 * margin, 1},
+        {box.x - margin, box.y - margin, 1, box.height + 2 * margin},
+        {box.x + box.width - 1 + margin, box.y - margin, 1,
+         box.height + 2 * margin}};
+    SDL_FillRects(surface, sides, 4, color);
+}
+
+// Saves the word and letter boxes in color -> returns 1 on success
+int word_list_debug_save(const Image *image, const WordList *list,
+                         const char *directory)
+{
+    static const Uint8 palette[][3] = {
+        {0, 160, 0}, {0, 0, 255}, {255, 140, 0}, {160, 0, 160}, {0, 170, 170}};
+    char path[1024];
+    int length = snprintf(path, sizeof(path), "%s/words.png", directory);
+    if (length < 0 || (size_t)length >= sizeof(path))
+        return 0;
+    SDL_Surface *surface = SDL_CreateRGBSurfaceWithFormat(
+        0, image->width, image->height, 32, SDL_PIXELFORMAT_RGBA32);
+    if (!surface)
+        return 0;
+    if (SDL_LockSurface(surface) != 0)
+    {
+        SDL_FreeSurface(surface);
+        return 0;
+    }
+    for (int y = 0; y < image->height; y++)
+    {
+        Uint8 *row = (Uint8 *)surface->pixels + y * surface->pitch;
+        for (int x = 0; x < image->width; x++)
+        {
+            Uint8 v = image->pixels[(size_t)y * image->width + x];
+            Uint32 pixel = SDL_MapRGBA(surface->format, v, v, v, 255);
+            memcpy(row + x * 4, &pixel, sizeof(pixel));
+        }
+    }
+    SDL_UnlockSurface(surface);
+
+    Uint32 red = SDL_MapRGBA(surface->format, 255, 0, 0, 255);
+    for (int i = 0; i < list->count; i++)
+    {
+        const Uint8 *color = palette[i % 5];
+        outline(surface, list->words[i].box, 3,
+                SDL_MapRGBA(surface->format, color[0], color[1], color[2],
+                            255));
+        for (int j = 0; list->words[i].boxes && j < list->words[i].length;
+             j++)
+            outline(surface, list->words[i].boxes[j], 0, red);
+    }
+    int result = IMG_SavePNG(surface, path) == 0;
+    SDL_FreeSurface(surface);
+    if (!result)
+        fprintf(stderr, "Cannot save words.png\n");
+    return result;
 }

@@ -6,8 +6,11 @@ CPPFLAGS = $(addprefix -I,$(MODULES)) \
 LDLIBS = $(shell pkg-config --libs sdl2 SDL2_image) -lm
 OBJECTS = main.o image/image.o image/image_io.o image/components.o \
           preprocessing/preprocessing.o preprocessing/rotation.o \
-          segmentation/segment.o segmentation/words.o \
+          preprocessing/skew.o segmentation/segment.o segmentation/words.o \
           segmentation/segment_save.o
+SKEW_OBJECTS = image/image.o image/image_io.o image/components.o \
+               preprocessing/preprocessing.o preprocessing/rotation.o \
+               preprocessing/skew.o
 HEADERS = image/image.h image/image_io.h preprocessing/preprocessing.h \
           segmentation/segment.h segmentation/segment_save.h
 
@@ -22,6 +25,10 @@ ocr: $(OBJECTS)
 
 %.o: %.c $(HEADERS)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+# Turns a straight image from -40 to 40 degrees, checks the estimated angle
+skew_test: preprocessing/skew_test.o $(SKEW_OBJECTS)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
 solver: solver/solver.c solver/main.c solver/solver.h
 	$(CC) $(CFLAGS) solver/main.c solver/solver.c -o solver/solver
@@ -44,6 +51,8 @@ nxor: neural_network/nxor.c
 	$(CC) $(NN_CFLAGS) $< -o $@ $(NN_LDLIBS)
 
 clean:
-	rm -f $(OBJECTS) ocr solver/solver neural_network/csv.o neural_network_app ocr_nn nxor grid_gen
+	rm -f $(OBJECTS) preprocessing/skew_test.o skew_test
+	rm -f ocr solver/solver grid_gen
+	rm -f neural_network/csv.o neural_network_app ocr_nn nxor
 
 .PHONY: all clean solver nn

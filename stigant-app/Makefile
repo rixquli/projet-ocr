@@ -29,6 +29,7 @@ SRC = src/main.c \
       core/image/components.c \
       core/preprocessing/preprocessing.c \
       core/preprocessing/rotation.c \
+      core/preprocessing/skew.c \
       core/segmentation/segment.c \
       core/segmentation/words.c \
       core/neural_network/ocr.c \
