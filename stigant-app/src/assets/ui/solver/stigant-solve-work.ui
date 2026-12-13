@@ -192,6 +192,7 @@
                     <child>
                       <object class="GtkBox">
                         <property name="spacing">12</property>
+                        <child><object class="GtkSpinner" id="continue_spinner"><property name="no-show-all">True</property></object></child>
                         <child><object class="GtkLabel"><property name="label">Continuer</property></object></child>
                       </object>
                     </child>

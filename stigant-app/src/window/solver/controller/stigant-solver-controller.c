@@ -179,7 +179,7 @@ clean_thread(GTask *task, gpointer source_object, gpointer task_data, GCancellab
     return;
   }
 
-  PreprocessOptions options = {BINARIZE_SAUVOLA, 0, 0, 0.0, 0};
+  PreprocessOptions options = {BINARIZE_SAUVOLA, 0, 0, 0.0, 0, 0};
   Image *binary = preprocess(gray, &options, NULL, NULL);
   image_free(gray);
   if (binary == NULL)
@@ -188,10 +188,23 @@ clean_thread(GTask *task, gpointer source_object, gpointer task_data, GCancellab
     return;
   }
 
-  // Orientation
+  // Orientation from the letters (works without grid lines),
+  // the dark lines of the grid only when there are too few letters
+  double skew = 0;
+  int found = image_find_letter_skew(binary, &skew, NULL);
+  if (found < 0)
+  {
+    image_free(binary);
+    g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED,
+                            "Le calcul de l'angle automatique a échoué");
+    return;
+  }
+  if (found == 0)
+    skew = image_find_skew(binary);
+
   CleanResult *res = g_new0(CleanResult, 1);
   res->binary = binary;
-  res->skew = image_find_skew(binary);
+  res->skew = skew;
   res->preview = stigant_image_to_pixbuf(binary);
 
   g_task_return_pointer(task, res, clean_result_free);
@@ -317,26 +330,41 @@ digitize_thread(GTask *task, gpointer source_object, gpointer task_data, GCancel
     return;
   }
 
-  // Cut the grid and the word list into letters
+  // Find the grid: first with its border lines. If it has none, look for
+  // the rows of letters that all start and end at the same place.
   LetterGrid *letters = segment_grid(rotated);
   Rect area;
-  if (letters == NULL && segment_grid_box(rotated, &area))
-    letters = segment_grid_letters(rotated, area);
-  if (letters == NULL)
+  const char *error = NULL;
+  if (letters == NULL && !segment_grid_box(rotated, &area))
+    error = "Grille introuvable : ni bordures ni lignes de lettres alignées. "
+            "Vérifiez l'angle de l'image";
+  else if (letters == NULL && (letters = segment_grid_letters(rotated, area)) == NULL)
+    error = "Grille sans bordures trouvée, mais ses lettres n'ont pas pu "
+            "être rangées en lignes et colonnes";
+  if (error != NULL)
   {
     image_free(rotated);
-    g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED,
-                            "Grille introuvable : vérifiez l'angle de l'image");
+    g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED, "%s", error);
     return;
   }
 
+  // Word list outside the grid, even without grid lines
   WordList *list = segment_words(rotated, letters->area);
   image_free(rotated);
-  if (list == NULL || list->count == 0)
+  if (list == NULL)
+  {
+    letter_grid_free(letters);
+    g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED,
+                            "Le découpage de la liste de mots a échoué");
+    return;
+  }
+  if (list->count == 0)
   {
     word_list_free(list);
     letter_grid_free(letters);
-    g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED, "Liste de mots introuvable");
+    g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED,
+                            "Liste de mots introuvable autour de la grille "
+                            "(mots d'au moins 2 lettres attendus)");
     return;
   }
 
@@ -370,7 +398,7 @@ digitize_thread(GTask *task, gpointer source_object, gpointer task_data, GCancel
   for (int i = 0; i < list->count; i++)
   {
     ListWord *word = &list->words[i];
-    // 1 letter is noise, longer than the grid cannot fit anywhere
+    // Longer than the grid cannot fit anywhere
     if (word->length > longest)
       continue;
 

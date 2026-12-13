@@ -10,3 +10,7 @@ ocr
 export_pdf
 skew_test
 demo/
+
+# Build output of the GTK app (make stigant regenerates them)
+stigant-app/stigant
+stigant-app/src/build/

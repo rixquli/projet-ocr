@@ -9,6 +9,21 @@
 static const int DROW[8] = {0, 0, 1, -1, -1, -1, 1, 1}; // g d b h hg hd bg bd
 static const int DCOL[8] = {-1, 1, 0, 0, -1, 1, -1, 1};
 
+// Segmentation + neural network running -> spinner on, button off
+static gboolean
+state_is_loading(GBinding *binding, const GValue *from, GValue *to, gpointer user_data)
+{
+    g_value_set_boolean(to, g_value_get_enum(from) == STIGANT_SOLVER_STATE_LOADING);
+    return TRUE;
+}
+
+static gboolean
+state_is_not_loading(GBinding *binding, const GValue *from, GValue *to, gpointer user_data)
+{
+    g_value_set_boolean(to, g_value_get_enum(from) != STIGANT_SOLVER_STATE_LOADING);
+    return TRUE;
+}
+
 void stigant_solver_setup_work(StigantSolver *self)
 {
     add_solver_page(self, UI "solver/stigant-solve-work.ui", "solve_work", "solve-work");
@@ -43,6 +58,18 @@ void stigant_solver_setup_work(StigantSolver *self)
     g_signal_connect(stigant_solver_lookup(self, "solve_work", "rotate_right_btn"), "clicked", G_CALLBACK(on_click_rotate_right), self);
     g_signal_connect(stigant_solver_lookup(self, "solve_work", "auto_btn"), "clicked", G_CALLBACK(on_click_auto), self);
     g_signal_connect(stigant_solver_lookup(self, "solve_work", "continue_btn"), "clicked", G_CALLBACK(on_click_continue), self);
+    g_object_bind_property_full(model, "state",
+                                stigant_solver_lookup(self, "solve_work", "continue_spinner"), "active",
+                                G_BINDING_SYNC_CREATE,
+                                state_is_loading, NULL, NULL, NULL);
+    g_object_bind_property_full(model, "state",
+                                stigant_solver_lookup(self, "solve_work", "continue_spinner"), "visible",
+                                G_BINDING_SYNC_CREATE,
+                                state_is_loading, NULL, NULL, NULL);
+    g_object_bind_property_full(model, "state",
+                                stigant_solver_lookup(self, "solve_work", "continue_btn"), "sensitive",
+                                G_BINDING_SYNC_CREATE,
+                                state_is_not_loading, NULL, NULL, NULL);
 
     // STEP 4 : binding button
     g_object_bind_property_full(model, "result",
