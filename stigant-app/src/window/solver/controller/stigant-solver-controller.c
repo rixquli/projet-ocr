@@ -380,7 +380,7 @@ static void digitize_thread(GTask *task, gpointer source_object,
     Grid grid;
     grid.height = rows;
     grid.width = columns;
-    grid.grille = malloc((size_t)rows * columns * sizeof(*grid.grille));
+    grid.cells = malloc((size_t)rows * columns * sizeof(*grid.cells));
 
     SolverResult *res = g_new0(SolverResult, 1);
     res->rows = rows;
@@ -391,9 +391,9 @@ static void digitize_thread(GTask *task, gpointer source_object,
     for (int r = 0; r < rows; r++)
         for (int c = 0; c < columns; c++)
         {
-            read_letter(letters->letters[r][c], grid.grille[r * columns + c]);
+            read_letter(letters->letters[r][c], grid.cells[r * columns + c]);
             res->cells[r * columns + c] =
-                best_letter(grid.grille[r * columns + c]);
+                best_letter(grid.cells[r * columns + c]);
         }
     letter_grid_free(letters);
 

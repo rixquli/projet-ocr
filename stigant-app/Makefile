@@ -1,5 +1,5 @@
 CC     = gcc
-CFLAGS = -Wall -Isrc -Iutils/linked-list \
+CFLAGS = -Wall -Wextra -Isrc -Iutils/linked-list \
          -Icore/grid-gen -Icore/solver -Icore/include -Icore/image \
          -Icore/preprocessing -Icore/segmentation -Icore/pdf_export \
          `pkg-config --cflags gtk+-3.0 fontconfig` \

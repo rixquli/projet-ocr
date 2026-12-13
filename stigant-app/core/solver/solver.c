@@ -51,7 +51,7 @@ float *getC(const Grid *grid, int x, int y, Direction dir, int a)
     if (nx < 0 || nx >= grid->height || ny < 0 || ny >= grid->width)
         return '\0';
 
-    return grid->grille[nx * grid->width + ny];
+    return grid->cells[nx * grid->width + ny];
 }
 
 int can_fit(const Grid *grid, int x, int y, Direction dir, int word_size)
@@ -219,8 +219,8 @@ Solution *get_solution(Grid *grid, float (*word)[OUTPUT_DIM], int word_size)
 
 void freeGrid(Grid *grid)
 {
-    free(grid->grille);
-    grid->grille = NULL;
+    free(grid->cells);
+    grid->cells = NULL;
     grid->height = 0;
     grid->width = 0;
 }

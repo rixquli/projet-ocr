@@ -69,7 +69,7 @@ void on_stigant_generate_grid_changed(GObject *object, GParamSpec *pspec,
     if (generated == NULL)
         return;
 
-    GtkWidget *grid = stigant_grid_builder_new(generated->grid->grille,
+    GtkWidget *grid = stigant_grid_builder_new(generated->grid->cells,
                                                generated->grid->width);
     GtkWidget *words_box =
         GTK_WIDGET(stigant_generate_lookup(self, "gen_result", "words_box"));

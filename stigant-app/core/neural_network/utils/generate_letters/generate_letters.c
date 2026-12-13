@@ -10,7 +10,7 @@
 #define SEED 42        /* Fixed seed : same dataset at each run */
 
 char *build_charset(void)
-/* Returns (char *) allocated list of 52 caractères : A-Za-z\0 */
+/* Returns (char *) allocated list of 52 characters: A-Za-z\0 */
 {
     char *charset = malloc(53);
     char *cur = charset;

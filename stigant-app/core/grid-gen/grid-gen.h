@@ -22,7 +22,7 @@ typedef enum
 
 typedef struct
 {
-    char(*grille);
+    char(*cells);
     int height;
     int width;
 } FixedGrid;

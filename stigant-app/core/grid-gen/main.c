@@ -15,7 +15,7 @@ static void print_grid(const FixedGrid *grid)
     {
         for (int y = 0; y < grid->width; y++)
         {
-            char c = grid->grille[x * grid->width + y];
+            char c = grid->cells[x * grid->width + y];
             printf("%c ", c ? c : '.');
         }
         printf("\n");
@@ -51,7 +51,7 @@ static int find_word(const FixedGrid *grid, const char *word)
                     int ny = y + i * dy[k];
                     if (nx < 0 || nx >= grid->height || ny < 0 ||
                         ny >= grid->width ||
-                        grid->grille[nx * grid->width + ny] != word[i])
+                        grid->cells[nx * grid->width + ny] != word[i])
                         break;
                 }
                 if (i == len)
@@ -132,7 +132,7 @@ int main(int argc, char *argv[])
 
     int empty = 0;
     for (int i = 0; i < grid->height * grid->width; i++)
-        if (grid->grille[i] == 0)
+        if (grid->cells[i] == 0)
             empty++;
 
     printf("\n%d / %d words placed, %d empty cases\n", found, word_amount,

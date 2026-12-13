@@ -109,7 +109,7 @@ void initialize_weights(void)
     }
 }
 
-void calcul(float sample[INPUT_DIM])
+void forward(float sample[INPUT_DIM])
 {
     float sums[HIDDEN_DIM];
     for (int i = 0; i < HIDDEN_DIM; i++)
@@ -127,8 +127,7 @@ void calcul(float sample[INPUT_DIM])
     for (int i = 0; i < HIDDEN_DIM; i++)
         hidden[i] = sigmoid(sums[i]);
 
-    // Softmax avec temperature : output[i] = exp(z[i] / T) / somme(exp(z[k] /
-    // T))
+    // Softmax with temperature: output[i] = exp(z[i] / T) / sum(exp(z[k] / T))
     float z[OUTPUT_DIM];
     float z_max = -INFINITY;
     for (int i = 0; i < OUTPUT_DIM; i++)
@@ -146,7 +145,7 @@ void calcul(float sample[INPUT_DIM])
     float total = 0.0f;
     for (int i = 0; i < OUTPUT_DIM; i++)
     {
-        output[i] = expf(z[i] - z_max); // - z_max : evite que expf deborde
+        output[i] = expf(z[i] - z_max); // - z_max: keeps expf from overflowing
         total += output[i];
     }
     for (int i = 0; i < OUTPUT_DIM; i++)
@@ -202,7 +201,7 @@ void train(void)
                 exit(EXIT_FAILURE);
             }
 
-            calcul(training_dataset->data[idx]);
+            forward(training_dataset->data[idx]);
 
             if (max_letter(output) == alphabet[expected_index])
             {
@@ -286,7 +285,7 @@ void test(void)
             exit(EXIT_FAILURE);
         }
 
-        calcul(test_dataset->data[d]);
+        forward(test_dataset->data[d]);
 
         char pred = max_letter(output);
         char expected_letter = alphabet[expected_index];
@@ -298,7 +297,7 @@ void test(void)
         printf("%c (attendu %c)%s\n", pred, expected_letter,
                pred == expected_letter ? "" : "  X");
 
-        // softmax : les sorties somment deja a 1
+        // softmax: the outputs already sum to 1
         for (int i = 0; i < OUTPUT_DIM; i++)
         {
             printf("  %c: %5.1f%%", alphabet[i], 100.0f * output[i]);
@@ -355,7 +354,7 @@ void init_ocr(char *filename)
 void infer_img(const float input_arg[INPUT_DIM], float probas[OUTPUT_DIM])
 {
     temperature = TEMPERATURE;
-    calcul((float *)input_arg);
+    forward((float *)input_arg);
     temperature = 1.0f;
 
     for (int i = 0; i < OUTPUT_DIM; i++)

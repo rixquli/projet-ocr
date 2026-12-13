@@ -52,7 +52,7 @@ int getCF(const FixedGrid *grid, size_t x, size_t y, Direction dir, int a)
     if (nx < 0 || nx >= grid->height || ny < 0 || ny >= grid->width)
         return -1;
 
-    return grid->grille[nx * grid->width + ny];
+    return grid->cells[nx * grid->width + ny];
 }
 
 int setCF(const FixedGrid *grid, size_t x, size_t y, Direction dir, int a,
@@ -98,7 +98,7 @@ int setCF(const FixedGrid *grid, size_t x, size_t y, Direction dir, int a,
     if (nx < 0 || nx >= grid->height || ny < 0 || ny >= grid->width)
         return -1;
 
-    grid->grille[nx * grid->width + ny] = c;
+    grid->cells[nx * grid->width + ny] = c;
     return 1;
 }
 
@@ -123,8 +123,8 @@ char get_rand_letter()
 
 void freeFixedGrid(FixedGrid *grid)
 {
-    free(grid->grille);
-    grid->grille = NULL;
+    free(grid->cells);
+    grid->cells = NULL;
     grid->height = 0;
     grid->width = 0;
 }
@@ -244,7 +244,7 @@ GeneratedGrid *genGrid(GridSize gridSize, char **words, int word_amount,
     FixedGrid *res = calloc(1, sizeof(FixedGrid));
     res->height = gridSize;
     res->width = gridSize;
-    res->grille = calloc(gridSize * gridSize, sizeof(char));
+    res->cells = calloc(gridSize * gridSize, sizeof(char));
 
     GeneratedGrid *generated = calloc(1, sizeof(GeneratedGrid));
     generated->grid = res;
@@ -267,9 +267,9 @@ GeneratedGrid *genGrid(GridSize gridSize, char **words, int word_amount,
     {
         for (size_t y = 0; y < gridSize; y++)
         {
-            if (res->grille[x * gridSize + y] == '\0')
+            if (res->cells[x * gridSize + y] == '\0')
             {
-                res->grille[x * gridSize + y] = get_rand_letter();
+                res->cells[x * gridSize + y] = get_rand_letter();
             }
         }
     }

@@ -24,4 +24,5 @@ int stigant_generate_controller_on_generate_clicked(
     StigantGenerateController *self);
 void stigant_generate_controller_on_back(StigantGenerateController *self);
 int stigant_generate_controller_export_pdf(StigantGenerateController *self,
-                                           GtkWidget *grille, const char *path);
+                                           GtkWidget *grid_widget,
+                                           const char *path);

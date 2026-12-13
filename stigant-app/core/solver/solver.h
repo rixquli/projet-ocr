@@ -41,7 +41,7 @@ typedef struct
 
 typedef struct
 {
-    float (*grille)[OUTPUT_DIM];
+    float (*cells)[OUTPUT_DIM];
     int height;
     int width;
 } Grid;

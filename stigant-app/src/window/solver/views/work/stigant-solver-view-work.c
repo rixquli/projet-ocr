@@ -51,7 +51,7 @@ void stigant_solver_setup_work(StigantSolver *self)
     g_signal_connect(stigant_solver_lookup(self, "solve_work", "start_btn"),
                      "clicked", G_CALLBACK(on_click_start), self);
 
-    // STEP 3 : binding every button / slider / texte display depending on the
+    // STEP 3 : binding every button / slider / text display depending on the
     // value
     g_object_bind_property(
         model, "angle",

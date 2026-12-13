@@ -72,7 +72,7 @@ void initialize_weights()
     }
 }
 
-void calcul(float input[INPUT_DIM])
+void forward(float input[INPUT_DIM])
 {
 
     // Hidden Layer Calculation
@@ -106,7 +106,7 @@ void train()
     {
         for (int d = 0; d < DATASET_NUM; d++)
         {
-            calcul(dataset_input[d]);
+            forward(dataset_input[d]);
 
             // Calculation for backward propagation
             float hidden_delta[HIDDEN_DIM] = {0};
@@ -156,7 +156,7 @@ void train()
                 }
             }
 
-            // Update output biais
+            // Update output bias
             for (int j = 0; j < OUTPUT_DIM; j++)
             {
                 biases_output[j] -= LEARNING_RATE * output_delta[j];
@@ -175,7 +175,7 @@ int main()
 
     for (int d = 0; d < DATASET_NUM; d++)
     {
-        calcul(dataset_input[d]);
+        forward(dataset_input[d]);
 
         printf("%.0f NXOR %.0f -> %.4f (should be %.0f)\n", dataset_input[d][0],
                dataset_input[d][1], output[0], dataset_output[d][0]);

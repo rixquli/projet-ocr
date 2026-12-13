@@ -6,6 +6,6 @@
 #define INPUT_DIM 784
 #define OUTPUT_DIM 26
 #define HIDDEN_DIM 256
-#define TEMPERATURE 2.0f // > 1 aplatit les probas, 1 = normal
+#define TEMPERATURE 2.0f // > 1 flattens the probabilities, 1 = normal
 
 #endif

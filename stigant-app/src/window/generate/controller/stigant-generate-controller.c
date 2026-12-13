@@ -161,15 +161,16 @@ static void on_export_pdf_done(GObject *source_object, GAsyncResult *result,
                                gpointer user_data)
 {
     if (!g_task_propagate_boolean(G_TASK(result), NULL))
-        g_warning("L'export PDF a échoué");
+        g_warning("PDF export failed");
 }
 
 int stigant_generate_controller_export_pdf(StigantGenerateController *self,
-                                           GtkWidget *grille, const char *path)
+                                           GtkWidget *grid_widget,
+                                           const char *path)
 {
     GeneratedGrid *generated =
         stigant_generate_model_get_generate_grid(self->model);
-    if (generated == NULL || grille == NULL || path == NULL)
+    if (generated == NULL || grid_widget == NULL || path == NULL)
         return 0;
 
     char **words = calloc(generated->word_amount + 1, sizeof(char *));
@@ -178,7 +179,7 @@ int stigant_generate_controller_export_pdf(StigantGenerateController *self,
 
     ExportTaskData *data = calloc(1, sizeof(ExportTaskData));
     data->export = pdf_export_prepare(
-        grille, stigant_generate_model_get_title(self->model), words,
+        grid_widget, stigant_generate_model_get_title(self->model), words,
         generated->word_amount);
     data->path = g_strdup(path);
     free(words);
