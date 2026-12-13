@@ -148,7 +148,7 @@ void stigant_solver_controller_upload_image(StigantSolverController *self)
 void stigant_solver_controller_load_example(StigantSolverController *self)
 {
     stigant_solver_controller_load_image(
-        self, "core/data/test_images/level_1_image_1.png");
+        self, "../data/test_images/level_1_image_1.png");
 }
 
 // CLEANING + BLACK AND WHITE (+ auto angle)

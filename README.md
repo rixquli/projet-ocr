@@ -11,9 +11,12 @@ GTK 3 and fontconfig for the app. Check them on an EPITA machine:
     make
 
 From the root, `make` builds the core and the GTK app, `make demo` runs the
-preprocessing on the images of stigant-app/core/data/test_images (results in
-demo/), and `make clean` removes everything. `make format` applies the code
-style of .clang-format and `make check-format` only checks it.
+preprocessing on the images of data/test_images (results in demo/), and
+`make clean` removes everything. `make format` applies the code style of
+.clang-format and `make check-format` only checks it.
+
+The data/ directory at the root holds the test images, the trained weights
+(weights.bin) and the CSV files of the neural network.
 
 SDL2_image is a separate library from SDL2. It is used to load and save PNG
 images. No image processing algorithm is delegated to it.
@@ -78,7 +81,7 @@ To check the estimate, skew_test turns a straight image from -40 to 40
 degrees and prints the expected and estimated corrections:
 
     make skew_test
-    ./skew_test data/test_images/level_1_image_1.png
+    ./skew_test ../../data/test_images/level_1_image_1.png
 
 Extract a grid with visible borders, and also the word list next to it:
 
@@ -134,13 +137,14 @@ in include/config.h. The app loads the trained weights from data/weights.bin.
 
 neural_network/main.c evaluates the network on a test CSV. Without
 data/weights.bin, it first trains on the CSV files it lists and saves the
-weights. The training files are not in the repository.
+weights. It is run from stigant-app/core. The large CSV files go in
+data/_train and are not in the repository.
 
-data/generate_letters draws training letters from font.ttf, with SDL2_ttf:
-10 images of 28 by 28 per character, with a random size and a rotation of at
-most 10 degrees, saved as upper_A_00.png or lower_a_00.png:
+neural_network/utils/generate_letters draws training letters from font.ttf,
+with SDL2_ttf: 10 images of 28 by 28 per character, with a random size and a
+rotation of at most 10 degrees, saved as upper_A_00.png or lower_a_00.png:
 
-    cd data/generate_letters
+    cd stigant-app/core/neural_network/utils/generate_letters
     make
     ./generate_letters
 

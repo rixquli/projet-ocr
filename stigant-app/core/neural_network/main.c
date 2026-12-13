@@ -7,23 +7,31 @@
 #include "config.h"
 #include "ocr.h"
 
+// Data directory at the root, seen from stigant-app/core
+#define DATA "../../data/"
+#define WEIGHTS DATA "weights.bin"
+
 int main(void)
 {
     const char *train_files[] = {
-        "./data/train/example_train.csv", "./data/chars74k_train.csv",
-        "./data/digital_letters.csv",     "./data/digital_letters_alt.csv",
-        "./data/fonts_train.csv",         "./data/tmnist_train.csv",
-        "./data/fonts_test.csv",          "./data/chars74k_test.csv",
-        "./data/tmnist_test.csv",
+        DATA "train/example_train.csv",
+        DATA "_train/chars74k_train.csv",
+        DATA "_train/digital_letters.csv",
+        DATA "_train/digital_letters_alt.csv",
+        DATA "_train/fonts_train.csv",
+        DATA "_train/tmnist_train.csv",
+        DATA "_train/fonts_test.csv",
+        DATA "_train/chars74k_test.csv",
+        DATA "_train/tmnist_test.csv",
     };
-    const char *test_files[] = {"./data/test_26_lettres.csv"};
+    const char *test_files[] = {DATA "_train/test_26_lettres.csv"};
 
     srand((unsigned)time(NULL));
-    FILE *file = fopen("./data/weights.bin", "rb");
+    FILE *file = fopen(WEIGHTS, "rb");
     if (file)
     {
         fclose(file);
-        init_ocr("./data/weights.bin");
+        init_ocr(WEIGHTS);
 
         test_dataset = load_dataset_from_batch_csv(
             test_files, sizeof(test_files) / sizeof(test_files[0]));
@@ -41,7 +49,7 @@ int main(void)
             test_files, sizeof(test_files) / sizeof(test_files[0]));
         initialize_weights();
         train();
-        save_weights("./data/weights.bin");
+        save_weights(WEIGHTS);
         test();
         free_random_sample_index();
         free_dataset(training_dataset);

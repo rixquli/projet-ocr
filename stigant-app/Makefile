@@ -4,7 +4,7 @@ CFLAGS = -Wall -Isrc -Iutils/linked-list \
          -Icore/preprocessing -Icore/segmentation -Icore/pdf_export \
          `pkg-config --cflags gtk+-3.0 fontconfig` \
          -DFONT_DIR=\"$(CURDIR)/src/assets/fonts/\" \
-         -DWEIGHTS_FILE=\"$(CURDIR)/core/data/weights.bin\"
+         -DWEIGHTS_FILE=\"$(abspath ../data/weights.bin)\"
 LIBS   = `pkg-config --libs gtk+-3.0 fontconfig` -lm
 
 SRC = src/main.c \
