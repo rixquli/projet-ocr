@@ -11,8 +11,10 @@ void freeGeneratedGrid(GeneratedGrid *generated);
 
 static void print_grid(const FixedGrid *grid)
 {
-    for (int x = 0; x < grid->height; x++) {
-        for (int y = 0; y < grid->width; y++) {
+    for (int x = 0; x < grid->height; x++)
+    {
+        for (int y = 0; y < grid->width; y++)
+        {
             char c = grid->grille[x * grid->width + y];
             printf("%c ", c ? c : '.');
         }
@@ -24,10 +26,11 @@ static void print_words(const GeneratedGrid *generated)
 {
     static const char *names[8] = {"g", "d", "b", "h", "hg", "hd", "bg", "bd"};
 
-    for (int i = 0; i < generated->word_amount; i++) {
+    for (int i = 0; i < generated->word_amount; i++)
+    {
         const PlacedWord *placed = &generated->words[i];
-        printf("  %-12s x=%d y=%d dir=%s\n", placed->word, placed->x,
-               placed->y, names[placed->direction]);
+        printf("  %-12s x=%d y=%d dir=%s\n", placed->word, placed->x, placed->y,
+               names[placed->direction]);
     }
 }
 
@@ -39,9 +42,11 @@ static int find_word(const FixedGrid *grid, const char *word)
 
     for (int x = 0; x < grid->height; x++)
         for (int y = 0; y < grid->width; y++)
-            for (int k = 0; k < 8; k++) {
+            for (int k = 0; k < 8; k++)
+            {
                 int i = 0;
-                for (; i < len; i++) {
+                for (; i < len; i++)
+                {
                     int nx = x + i * dx[k];
                     int ny = y + i * dy[k];
                     if (nx < 0 || nx >= grid->height || ny < 0 ||
@@ -49,7 +54,8 @@ static int find_word(const FixedGrid *grid, const char *word)
                         grid->grille[nx * grid->width + ny] != word[i])
                         break;
                 }
-                if (i == len) {
+                if (i == len)
+                {
                     printf("  %-12s OK    (%d, %d) -> (%d, %d)\n", word, y, x,
                            y + (len - 1) * dy[k], x + (len - 1) * dx[k]);
                     return 1;
@@ -71,15 +77,18 @@ int main(int argc, char *argv[])
     GridDifficulty difficulty = GridHard;
     const char *difficulty_name = "hard";
 
-    if (argc > 1) {
+    if (argc > 1)
+    {
         int n = atoi(argv[1]);
-        if (n != Gridx10 && n != Gridx12 && n != Gridx15) {
+        if (n != Gridx10 && n != Gridx12 && n != Gridx15)
+        {
             fprintf(stderr, "Invalid size : %s (10, 12 ou 15)\n", argv[1]);
             return 1;
         }
         size = (GridSize)n;
     }
-    if (argc > 2) {
+    if (argc > 2)
+    {
         difficulty_name = argv[2];
         if (strcmp(argv[2], "easy") == 0)
             difficulty = GridEasy;
@@ -87,13 +96,15 @@ int main(int argc, char *argv[])
             difficulty = GridNormal;
         else if (strcmp(argv[2], "hard") == 0)
             difficulty = GridHard;
-        else {
+        else
+        {
             fprintf(stderr, "Invalid difficulty : %s (easy, normal, hard)\n",
                     argv[2]);
             return 1;
         }
     }
-    if (argc > 3) {
+    if (argc > 3)
+    {
         words = argv + 3;
         word_amount = argc - 3;
     }
@@ -102,7 +113,8 @@ int main(int argc, char *argv[])
            difficulty_name, word_amount);
 
     GeneratedGrid *generated = genGrid(size, words, word_amount, difficulty);
-    if (generated == NULL) {
+    if (generated == NULL)
+    {
         fprintf(stderr, "genGrid return NULL\n");
         return 1;
     }

@@ -10,8 +10,7 @@
 
 #include "grid-gen.h"
 
-int getCF(const FixedGrid *grid, size_t x, size_t y,
-          Direction dir, int a)
+int getCF(const FixedGrid *grid, size_t x, size_t y, Direction dir, int a)
 {
     int nx = x;
     int ny = y;
@@ -50,15 +49,14 @@ int getCF(const FixedGrid *grid, size_t x, size_t y,
         return -1;
     }
 
-    if (nx < 0 || nx >= grid->height ||
-        ny < 0 || ny >= grid->width)
+    if (nx < 0 || nx >= grid->height || ny < 0 || ny >= grid->width)
         return -1;
 
     return grid->grille[nx * grid->width + ny];
 }
 
-int setCF(const FixedGrid *grid, size_t x, size_t y,
-          Direction dir, int a, char c)
+int setCF(const FixedGrid *grid, size_t x, size_t y, Direction dir, int a,
+          char c)
 {
     int nx = x;
     int ny = y;
@@ -97,15 +95,15 @@ int setCF(const FixedGrid *grid, size_t x, size_t y,
         return -1;
     }
 
-    if (nx < 0 || nx >= grid->height ||
-        ny < 0 || ny >= grid->width)
+    if (nx < 0 || nx >= grid->height || ny < 0 || ny >= grid->width)
         return -1;
 
     grid->grille[nx * grid->width + ny] = c;
     return 1;
 }
 
-int can_fit_word(const FixedGrid *grid, size_t x, size_t y, Direction dir, char *word, size_t word_size)
+int can_fit_word(const FixedGrid *grid, size_t x, size_t y, Direction dir,
+                 char *word, size_t word_size)
 {
     for (size_t i = 0; i < word_size; i++)
     {
@@ -154,7 +152,8 @@ int isDirAllowed(GridDifficulty gridDifficulty, Direction dir)
     return 1;
 }
 
-int placeWords(GeneratedGrid *generated, int *order, int index, GridDifficulty gridDifficulty, int *steps)
+int placeWords(GeneratedGrid *generated, int *order, int index,
+               GridDifficulty gridDifficulty, int *steps)
 {
     if (index == generated->word_amount)
         return 1;
@@ -179,7 +178,8 @@ int placeWords(GeneratedGrid *generated, int *order, int index, GridDifficulty g
         {
             Direction dir = (base_dir + j) % 8;
 
-            if (!isDirAllowed(gridDifficulty, dir) || !can_fit_word(grid, x, y, dir, placed->word, len))
+            if (!isDirAllowed(gridDifficulty, dir) ||
+                !can_fit_word(grid, x, y, dir, placed->word, len))
                 continue;
 
             for (int k = 0; k < len; k++)
@@ -213,7 +213,8 @@ int placeAllWords(GeneratedGrid *generated, GridDifficulty gridDifficulty)
     for (int i = 0; i < amount; i++)
     {
         int j = i;
-        while (j > 0 && strlen(generated->words[order[j - 1]].word) < strlen(generated->words[i].word))
+        while (j > 0 && strlen(generated->words[order[j - 1]].word) <
+                            strlen(generated->words[i].word))
         {
             order[j] = order[j - 1];
             j--;
@@ -222,7 +223,8 @@ int placeAllWords(GeneratedGrid *generated, GridDifficulty gridDifficulty)
     }
 
     int res = 0;
-    if (amount == 0 || strlen(generated->words[order[0]].word) <= (size_t)generated->grid->width)
+    if (amount == 0 || strlen(generated->words[order[0]].word) <=
+                           (size_t)generated->grid->width)
     {
         for (int i = 0; i < MAX_RESTARTS && !res; i++)
         {
@@ -236,7 +238,8 @@ int placeAllWords(GeneratedGrid *generated, GridDifficulty gridDifficulty)
     return res;
 }
 
-GeneratedGrid *genGrid(GridSize gridSize, char **words, int word_amount, GridDifficulty gridDifficulty)
+GeneratedGrid *genGrid(GridSize gridSize, char **words, int word_amount,
+                       GridDifficulty gridDifficulty)
 {
     FixedGrid *res = calloc(1, sizeof(FixedGrid));
     res->height = gridSize;
@@ -248,7 +251,7 @@ GeneratedGrid *genGrid(GridSize gridSize, char **words, int word_amount, GridDif
     generated->words = calloc(word_amount, sizeof(PlacedWord));
     generated->word_amount = word_amount;
 
-        for (int i = 0; i < word_amount; i++)
+    for (int i = 0; i < word_amount; i++)
     {
         generated->words[i].word = calloc(strlen(words[i]) + 1, sizeof(char));
         strcpy(generated->words[i].word, words[i]);
@@ -264,13 +267,12 @@ GeneratedGrid *genGrid(GridSize gridSize, char **words, int word_amount, GridDif
     {
         for (size_t y = 0; y < gridSize; y++)
         {
-            if(res->grille[x * gridSize + y] == '\0')
+            if (res->grille[x * gridSize + y] == '\0')
             {
                 res->grille[x * gridSize + y] = get_rand_letter();
             }
         }
-        
     }
-    
+
     return generated;
 }

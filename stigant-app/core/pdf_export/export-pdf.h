@@ -6,7 +6,8 @@
 typedef struct _PdfExport PdfExport;
 
 // Main thread: records the widget drawing and the word colors
-PdfExport *pdf_export_prepare(GtkWidget *grid, const char *title, char **words, int nb_words);
+PdfExport *pdf_export_prepare(GtkWidget *grid, const char *title, char **words,
+                              int nb_words);
 
 // Any thread: writes the PDF -> returns 1 on success and 0 on failure
 int pdf_export_write(PdfExport *export, const char *path);

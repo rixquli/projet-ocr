@@ -7,8 +7,7 @@
 // Creates a white image -> returns NULL on failure
 Image *image_create(int width, int height)
 {
-    if (width <= 0 || height <= 0 ||
-        (size_t)width > SIZE_MAX / (size_t)height)
+    if (width <= 0 || height <= 0 || (size_t)width > SIZE_MAX / (size_t)height)
         return NULL;
 
     Image *image = malloc(sizeof(*image));

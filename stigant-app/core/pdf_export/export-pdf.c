@@ -2,22 +2,23 @@
 #include <cairo-pdf.h>
 #include <stdlib.h>
 
-#define PAGE_W   595.0 // A4
-#define PAGE_H   842.0
-#define MARGIN   40.0
+#define PAGE_W 595.0 // A4
+#define PAGE_H 842.0
+#define MARGIN 40.0
 #define N_COLORS 20
 
 struct _PdfExport
 {
     cairo_surface_t *grid; // recording of the widget drawing
-    int              w, h;
-    char            *title;
-    char           **words;
-    GdkRGBA         *colors;
-    int              nb_words;
+    int w, h;
+    char *title;
+    char **words;
+    GdkRGBA *colors;
+    int nb_words;
 };
 
-static void draw_text(cairo_t *cr, double x, double y, double size, const char *text)
+static void draw_text(cairo_t *cr, double x, double y, double size,
+                      const char *text)
 {
     cairo_set_source_rgb(cr, 0, 0, 0);
     cairo_set_font_size(cr, size);
@@ -25,17 +26,19 @@ static void draw_text(cairo_t *cr, double x, double y, double size, const char *
     cairo_show_text(cr, text);
 }
 
-PdfExport *pdf_export_prepare(GtkWidget *grid, const char *title, char **words, int nb_words)
+PdfExport *pdf_export_prepare(GtkWidget *grid, const char *title, char **words,
+                              int nb_words)
 {
     PdfExport *export = calloc(1, sizeof(PdfExport));
-    export->w        = gtk_widget_get_allocated_width(grid);
-    export->h        = gtk_widget_get_allocated_height(grid);
-    export->title    = g_strdup(title);
-    export->words    = g_strdupv(words);
+    export->w = gtk_widget_get_allocated_width(grid);
+    export->h = gtk_widget_get_allocated_height(grid);
+    export->title = g_strdup(title);
+    export->words = g_strdupv(words);
     export->nb_words = nb_words;
-    export->colors   = calloc(nb_words, sizeof(GdkRGBA));
+    export->colors = calloc(nb_words, sizeof(GdkRGBA));
 
-    export->grid = cairo_recording_surface_create(CAIRO_CONTENT_COLOR_ALPHA, NULL);
+    export->grid =
+        cairo_recording_surface_create(CAIRO_CONTENT_COLOR_ALPHA, NULL);
     cairo_t *cr = cairo_create(export->grid);
     gtk_widget_draw(grid, cr);
     cairo_destroy(cr);
@@ -60,7 +63,8 @@ int pdf_export_write(PdfExport *export, const char *path)
 
     cairo_surface_t *pdf = cairo_pdf_surface_create(path, PAGE_W, PAGE_H);
     cairo_t *cr = cairo_create(pdf);
-    cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
+    cairo_select_font_face(cr, "Sans", CAIRO_FONT_SLANT_NORMAL,
+                           CAIRO_FONT_WEIGHT_NORMAL);
 
     // Title
     draw_text(cr, MARGIN, MARGIN + 20, 22, export->title);

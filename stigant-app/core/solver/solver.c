@@ -9,8 +9,7 @@
 
 #include "solver.h"
 
-float *getC(const Grid *grid, int x, int y,
-            Direction dir, int a)
+float *getC(const Grid *grid, int x, int y, Direction dir, int a)
 {
     int nx = x;
     int ny = y;
@@ -49,8 +48,7 @@ float *getC(const Grid *grid, int x, int y,
         return '\0';
     }
 
-    if (nx < 0 || nx >= grid->height ||
-        ny < 0 || ny >= grid->width)
+    if (nx < 0 || nx >= grid->height || ny < 0 || ny >= grid->width)
         return '\0';
 
     return grid->grille[nx * grid->width + ny];
@@ -62,12 +60,14 @@ int can_fit(const Grid *grid, int x, int y, Direction dir, int word_size)
 }
 
 // From a word and the grid return the max score which is the corresponding word
-ScoreGrid *get_score_grid_for(float (*word)[OUTPUT_DIM], int word_size, Grid *grid)
+ScoreGrid *get_score_grid_for(float (*word)[OUTPUT_DIM], int word_size,
+                              Grid *grid)
 {
     ScoreGrid *res = malloc(sizeof(ScoreGrid));
     res->height = grid->height;
-res->width  = grid->width;
-res->score  = malloc((size_t)grid->height * grid->width * sizeof(*res->score));
+    res->width = grid->width;
+    res->score =
+        malloc((size_t)grid->height * grid->width * sizeof(*res->score));
 
     if (word_size == 0)
         return NULL;
@@ -80,7 +80,7 @@ res->score  = malloc((size_t)grid->height * grid->width * sizeof(*res->score));
                 int pic = 0;
 
                 float total = 0;
-                if(!can_fit(grid,x,y,dir,word_size))
+                if (!can_fit(grid, x, y, dir, word_size))
                 {
                     res->score[x * grid->width + y][dir] = -INFINITY;
                     continue;
@@ -90,7 +90,7 @@ res->score  = malloc((size_t)grid->height * grid->width * sizeof(*res->score));
                     float sum = 0;
 
                     float *l = getC(grid, x, y, dir, pic);
-                    if(!l) 
+                    if (!l)
                         break;
                     for (size_t i = 0; i < 26; i++)
                     {
@@ -128,7 +128,7 @@ Solution *get_solution(Grid *grid, float (*word)[OUTPUT_DIM], int word_size)
 
     Solution *solution = malloc(sizeof(Solution));
 
-    float best_score = -INFINITY ;
+    float best_score = -INFINITY;
 
     for (int x = 0; x < grid->height; x++)
     {
@@ -136,7 +136,7 @@ Solution *get_solution(Grid *grid, float (*word)[OUTPUT_DIM], int word_size)
         {
             for (int dir = 0; dir < 8; dir++)
             {
-                if(!can_fit(grid,x,y,dir,word_size))
+                if (!can_fit(grid, x, y, dir, word_size))
                 {
                     continue;
                 }
@@ -189,9 +189,9 @@ Solution *get_solution(Grid *grid, float (*word)[OUTPUT_DIM], int word_size)
     float avg_score = best_score / word_size;
     if (avg_score < LOW_SCORE_THRESHOLD)
     {
-        static const char *dir_names[] = { "left",      "right",    "down",
-                                           "up",        "up-left",  "up-right",
-                                           "down-left", "down-right" };
+        static const char *dir_names[] = {"left",      "right",     "down",
+                                          "up",        "up-left",   "up-right",
+                                          "down-left", "down-right"};
 
         printf("Warning: low matching score for word \"%s\"\n"
                "  word list OCR : \"%s\"\n"

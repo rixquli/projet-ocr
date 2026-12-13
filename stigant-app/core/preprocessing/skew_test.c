@@ -68,8 +68,7 @@ int main(int argc, char **argv)
         ok = 1;
         double max_error = 0;
         printf("turned  expected  estimated  error\n");
-        for (int degrees = TEST_FROM; degrees <= TEST_TO;
-             degrees += TEST_STEP)
+        for (int degrees = TEST_FROM; degrees <= TEST_TO; degrees += TEST_STEP)
         {
             double error = check(gray, degrees);
             if (error < 0)

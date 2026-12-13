@@ -172,13 +172,13 @@ int components_find_skew(const Component *letters, size_t count, int height,
         radius = fmax(radius, hypot(letters[i].cx - histogram.x,
                                     letters[i].cy - histogram.y));
     histogram.bins = (int)ceil(2 * radius / histogram.width) + 3;
-    histogram.counts = malloc((size_t)histogram.bins *
-                              sizeof(*histogram.counts));
+    histogram.counts =
+        malloc((size_t)histogram.bins * sizeof(*histogram.counts));
     if (!histogram.counts)
         return 0;
 
-    double coarse = best_angle(letters, count, &histogram, -SKEW_RANGE, 1,
-                               2 * SKEW_RANGE);
+    double coarse =
+        best_angle(letters, count, &histogram, -SKEW_RANGE, 1, 2 * SKEW_RANGE);
     *degrees = best_angle(letters, count, &histogram, coarse - 1, 0.1, 20);
     free(histogram.counts);
     return 1;
@@ -212,8 +212,7 @@ Image *image_draw_boxes(const Image *image, const Component *items,
     return output;
 }
 
-int image_find_letter_skew(const Image *image, double *degrees,
-                           Image **boxes)
+int image_find_letter_skew(const Image *image, double *degrees, Image **boxes)
 {
     Component *letters;
     size_t count;
