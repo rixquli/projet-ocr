@@ -35,10 +35,14 @@ static size_t flood(const Image *image, Rect area, size_t start,
         int cy = (int)(current / (size_t)area.width);
         sum_x += cx;
         sum_y += cy;
-        if (cx < minx) minx = cx;
-        if (cx > maxx) maxx = cx;
-        if (cy < miny) miny = cy;
-        if (cy > maxy) maxy = cy;
+        if (cx < minx)
+            minx = cx;
+        if (cx > maxx)
+            maxx = cx;
+        if (cy < miny)
+            miny = cy;
+        if (cy > maxy)
+            maxy = cy;
         for (int dy = -1; dy <= 1; dy++)
             for (int dx = -1; dx <= 1; dx++)
             {
@@ -54,8 +58,8 @@ static size_t flood(const Image *image, Rect area, size_t start,
                 }
             }
     }
-    component->box = (Rect){area.x + minx, area.y + miny,
-                            maxx - minx + 1, maxy - miny + 1};
+    component->box =
+        (Rect){area.x + minx, area.y + miny, maxx - minx + 1, maxy - miny + 1};
     component->size = tail;
     component->cx = area.x + sum_x / (double)tail;
     component->cy = area.y + sum_y / (double)tail;
@@ -97,8 +101,8 @@ int image_components(const Image *image, Rect area, Component **components,
         if (*count == capacity)
         {
             capacity = capacity ? capacity * 2 : 64;
-            Component *bigger = realloc(*components,
-                                        capacity * sizeof(*bigger));
+            Component *bigger =
+                realloc(*components, capacity * sizeof(*bigger));
             if (!bigger)
             {
                 ok = 0;

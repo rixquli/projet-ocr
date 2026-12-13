@@ -25,10 +25,14 @@ Image *image_median(const Image *image)
                 for (int dx = -1; dx <= 1; dx++)
                 {
                     int sx = x + dx, sy = y + dy;
-                    if (sx < 0) sx = 0;
-                    if (sy < 0) sy = 0;
-                    if (sx >= image->width) sx = image->width - 1;
-                    if (sy >= image->height) sy = image->height - 1;
+                    if (sx < 0)
+                        sx = 0;
+                    if (sy < 0)
+                        sy = 0;
+                    if (sx >= image->width)
+                        sx = image->width - 1;
+                    if (sy >= image->height)
+                        sy = image->height - 1;
                     unsigned char v =
                         image->pixels[(size_t)sy * image->width + sx];
                     int i = n++;
@@ -101,8 +105,8 @@ int image_otsu(const Image *image)
         double left_mean = left_sum / left_count;
         double right_mean = (sum - left_sum) / (total - left_count);
         double difference = left_mean - right_mean;
-        double score = (double)left_count * (total - left_count) *
-                       difference * difference;
+        double score =
+            (double)left_count * (total - left_count) * difference * difference;
         if (score > best)
         {
             best = score;
@@ -156,8 +160,7 @@ int image_sauvola(Image *image, int window, double k)
             double n = (double)(x1 - x0) * (y1 - y0);
             double sum = at(sums, w, x1, y1) - at(sums, w, x0, y1) -
                          at(sums, w, x1, y0) + at(sums, w, x0, y0);
-            double square = at(squares, w, x1, y1) -
-                            at(squares, w, x0, y1) -
+            double square = at(squares, w, x1, y1) - at(squares, w, x0, y1) -
                             at(squares, w, x1, y0) + at(squares, w, x0, y0);
             double mean = sum / n;
             double variance = square / n - mean * mean;

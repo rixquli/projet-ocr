@@ -3,6 +3,6 @@
 
 G_BEGIN_DECLS
 
-void stigant_style_load (void);
+void stigant_style_load(void);
 
 G_END_DECLS

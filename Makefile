@@ -14,7 +14,7 @@ demo: core
 	@for image in $(IMAGES); do \
 	    mkdir -p demo/$$image; \
 	    echo "== $$image"; \
-	    $(CORE)/ocr $(CORE)/data/test_images/$$image.png demo/$$image \
+	    $(CORE)/ocr data/test_images/$$image.png demo/$$image \
 	        --auto --words || exit 1; \
 	done
 

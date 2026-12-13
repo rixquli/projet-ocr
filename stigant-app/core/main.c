@@ -60,16 +60,16 @@ typedef struct
 
 static int parse(int argc, char **argv, Options *options)
 {
-    *options = (Options){{BINARIZE_SAUVOLA, 0, 0, 0, 0, 0}, 0, 0, 0, 0,
-                         {0, 0, 0, 0}};
+    *options =
+        (Options){{BINARIZE_SAUVOLA, 0, 0, 0, 0, 0}, 0, 0, 0, 0, {0, 0, 0, 0}};
     PreprocessOptions *pre = &options->preprocess;
     for (int i = 3; i < argc; i++)
     {
         if (!strcmp(argv[i], "--threshold") && i + 1 < argc)
         {
             pre->method = BINARIZE_FIXED;
-            if (!parse_int(argv[++i], &pre->threshold) ||
-                pre->threshold < 0 || pre->threshold > 255)
+            if (!parse_int(argv[++i], &pre->threshold) || pre->threshold < 0 ||
+                pre->threshold > 255)
                 return 0;
         }
         else if (!strcmp(argv[i], "--otsu"))
@@ -119,8 +119,7 @@ static LetterGrid *find_grid(const Image *image)
     return letters;
 }
 
-static int save_word_list(const Image *image, Rect grid,
-                          const char *directory)
+static int save_word_list(const Image *image, Rect grid, const char *directory)
 {
     WordList *list = segment_words(image, grid);
     if (!list)
@@ -206,15 +205,14 @@ int main(int argc, char **argv)
         if (image_save_in(gray, argv[2], "gray.png"))
             image = preprocess(gray, &options.preprocess, &steps, &angle);
         // The steps are saved here: preprocess only computes them
-        if (image && (!image_save_in(steps.contrast, argv[2], "contrast.png") ||
-                      !image_save_in(steps.binary, argv[2], "binary.png") ||
-                      (steps.letters &&
-                       !image_save_in(steps.letters, argv[2],
-                                      "components.png")) ||
-                      (steps.rotated_gray &&
-                       !image_save_in(steps.rotated_gray, argv[2],
-                                      "rotated_auto.png")) ||
-                      !image_save_in(image, argv[2], "rotated.png")))
+        if (image &&
+            (!image_save_in(steps.contrast, argv[2], "contrast.png") ||
+             !image_save_in(steps.binary, argv[2], "binary.png") ||
+             (steps.letters &&
+              !image_save_in(steps.letters, argv[2], "components.png")) ||
+             (steps.rotated_gray && !image_save_in(steps.rotated_gray, argv[2],
+                                                   "rotated_auto.png")) ||
+             !image_save_in(image, argv[2], "rotated.png")))
         {
             image_free(image);
             image = NULL;

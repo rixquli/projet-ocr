@@ -15,7 +15,7 @@ void save_weights(char *filename);
 void free_random_sample_index(void);
 
 // For inference
-void init_ocr(char *filename);  
+void init_ocr(char *filename);
 void infer_img(const float input_arg[INPUT_DIM], float probas[OUTPUT_DIM]);
 
 #endif

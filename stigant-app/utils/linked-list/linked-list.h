@@ -7,12 +7,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct LinkedListNode {
+typedef struct LinkedListNode
+{
     char *data;
     struct LinkedListNode *next;
 } LinkedListNode;
 
-typedef struct {
+typedef struct
+{
     LinkedListNode *head;
     LinkedListNode *tail;
     size_t length;

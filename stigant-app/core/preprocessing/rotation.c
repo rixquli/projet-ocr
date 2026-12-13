@@ -11,10 +11,10 @@ Image *image_rotate(const Image *image, double degrees)
 {
     double angle = degrees * PI / 180.0;
     double c = cos(angle), s = sin(angle);
-    double new_width = ceil(fabs(image->width * c) +
-                            fabs(image->height * s) - 1e-9);
-    double new_height = ceil(fabs(image->height * c) +
-                             fabs(image->width * s) - 1e-9);
+    double new_width =
+        ceil(fabs(image->width * c) + fabs(image->height * s) - 1e-9);
+    double new_height =
+        ceil(fabs(image->height * c) + fabs(image->width * s) - 1e-9);
     if (new_width > INT_MAX || new_height > INT_MAX)
         return NULL;
 
@@ -32,8 +32,7 @@ Image *image_rotate(const Image *image, double degrees)
             double dx = x - new_x, dy = y - new_y;
             int sx = (int)lround(c * dx + s * dy + old_x);
             int sy = (int)lround(-s * dx + c * dy + old_y);
-            if (sx >= 0 && sx < image->width && sy >= 0 &&
-                sy < image->height)
+            if (sx >= 0 && sx < image->width && sy >= 0 && sy < image->height)
                 output->pixels[(size_t)y * output->width + x] =
                     image->pixels[(size_t)sy * image->width + sx];
         }
@@ -52,10 +51,10 @@ Image *image_rotate_bilinear(const Image *image, double degrees)
 {
     double angle = degrees * PI / 180.0;
     double c = cos(angle), s = sin(angle);
-    double new_width = ceil(fabs(image->width * c) +
-                            fabs(image->height * s) - 1e-9);
-    double new_height = ceil(fabs(image->height * c) +
-                             fabs(image->width * s) - 1e-9);
+    double new_width =
+        ceil(fabs(image->width * c) + fabs(image->height * s) - 1e-9);
+    double new_height =
+        ceil(fabs(image->height * c) + fabs(image->width * s) - 1e-9);
     if (new_width > INT_MAX || new_height > INT_MAX)
         return NULL;
 

@@ -32,8 +32,8 @@ typedef struct
 
 static int intersects(Rect a, Rect b)
 {
-    return a.x < b.x + b.width && b.x < a.x + a.width &&
-           a.y < b.y + b.height && b.y < a.y + a.height;
+    return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height &&
+           b.y < a.y + a.height;
 }
 
 static int middle(Rect box)
@@ -141,11 +141,14 @@ static int build_word(const Image *image, const Piece *pieces, int length,
     for (int i = 0; i < length; i++)
     {
         Rect box = pieces[i].box;
-        if (box.y < top) top = box.y;
-        if (box.x + box.width > right) right = box.x + box.width;
-        if (box.y + box.height > bottom) bottom = box.y + box.height;
-        word->letters[i] = image_letter(image, box.x, box.y,
-                                        box.width, box.height);
+        if (box.y < top)
+            top = box.y;
+        if (box.x + box.width > right)
+            right = box.x + box.width;
+        if (box.y + box.height > bottom)
+            bottom = box.y + box.height;
+        word->letters[i] =
+            image_letter(image, box.x, box.y, box.width, box.height);
         if (!word->letters[i])
             return 0;
     }
@@ -205,10 +208,9 @@ static Rect merge_boxes(Rect a, Rect b)
 {
     int left = a.x < b.x ? a.x : b.x;
     int top = a.y < b.y ? a.y : b.y;
-    int right = a.x + a.width > b.x + b.width ? a.x + a.width
-                                              : b.x + b.width;
-    int bottom = a.y + a.height > b.y + b.height ? a.y + a.height
-                                                 : b.y + b.height;
+    int right = a.x + a.width > b.x + b.width ? a.x + a.width : b.x + b.width;
+    int bottom =
+        a.y + a.height > b.y + b.height ? a.y + a.height : b.y + b.height;
     return (Rect){left, top, right - left, bottom - top};
 }
 
@@ -303,8 +305,8 @@ int segment_grid_box(const Image *image, Rect *grid)
     for (size_t i = 0; ok && i < count; i++)
         boxes[i] = letters[i].box;
     component_array_free(letters);
-    ok = ok && rlsa_blocks(image, boxes, count, (int)(GRID_RLSA * height),
-                           &rows, &n);
+    ok = ok &&
+         rlsa_blocks(image, boxes, count, (int)(GRID_RLSA * height), &rows, &n);
     free(boxes);
 
     size_t best = 0, best_count = 0;
@@ -398,8 +400,7 @@ static int column_black(const Image *image, Rect box, int x)
     return black;
 }
 
-static int split_letter(const Image *image, Rect box, int typical,
-                        Rect *parts)
+static int split_letter(const Image *image, Rect box, int typical, Rect *parts)
 {
     int pieces = 1, count = 0;
     if (typical > 0 && is_glued(box))
@@ -474,8 +475,7 @@ static int fill_word(const Image *image, const Rect *boxes, size_t count,
         length += split_letter(image, found[i], local,
                                word->boxes + length);
     free(found);
-    word->letters = calloc(length ? (size_t)length : 1,
-                           sizeof(*word->letters));
+    word->letters = calloc(length ? (size_t)length : 1, sizeof(*word->letters));
     if (local < 0 || !word->letters)
         return 0;
     word->length = length;
@@ -513,8 +513,7 @@ static int remove_bullets(WordList *list, int height)
             continue;
         int same = 0;
         for (int j = 0; j < list->count; j++)
-            same += list->words[j].length &&
-                    bullet_like(&list->words[j]) &&
+            same += list->words[j].length && bullet_like(&list->words[j]) &&
                     abs(list->words[j].boxes[0].x -
                         list->words[i].boxes[0].x) <= height / 2;
         bullets[i] = same >= BULLET_MIN_ALIGNED;
@@ -537,8 +536,8 @@ static void crop_letters(const Image *image, ListWord *word, int index)
     for (int j = 0; j < word->length; j++)
     {
         Rect box = word->boxes[j];
-        Image *letter = image_letter(image, box.x, box.y, box.width,
-                                     box.height);
+        Image *letter =
+            image_letter(image, box.x, box.y, box.width, box.height);
         if (!letter)
         {
             fprintf(stderr, "Word %d: empty letter %d skipped.\n", index, j);
@@ -574,8 +573,8 @@ static int build_words(const Image *image, const Rect *boxes, size_t count,
     size_t n;
     if (!count)
         return 1;
-    if (!rlsa_blocks(image, boxes, count, (int)(RLSA_FACTOR * height),
-                     &blocks, &n))
+    if (!rlsa_blocks(image, boxes, count, (int)(RLSA_FACTOR * height), &blocks,
+                     &n))
         return 0;
     Piece *words = malloc((n ? n : 1) * sizeof(*words));
     list->words = calloc(n ? n : 1, sizeof(*list->words));
@@ -682,8 +681,8 @@ static int find_column(const Rect *spans, int columns, Rect box)
     return 0;
 }
 
-static LetterGrid *fill_grid(const Image *image, const Rect *cells,
-                             int rows, int columns, Rect area)
+static LetterGrid *fill_grid(const Image *image, const Rect *cells, int rows,
+                             int columns, Rect area)
 {
     LetterGrid *grid = calloc(1, sizeof(*grid));
     if (!grid)
@@ -695,8 +694,8 @@ static LetterGrid *fill_grid(const Image *image, const Rect *cells,
     int ok = grid->letters != NULL, empty = 0;
     for (int row = 0; ok && row < rows; row++)
     {
-        grid->letters[row] = calloc((size_t)columns,
-                                    sizeof(*grid->letters[row]));
+        grid->letters[row] =
+            calloc((size_t)columns, sizeof(*grid->letters[row]));
         ok = grid->letters[row] != NULL;
         for (int col = 0; ok && col < columns; col++)
         {
@@ -796,8 +795,8 @@ LetterGrid *segment_grid_letters(const Image *image, Rect grid)
     {
         int c = pieces[i].line;
         Rect box = pieces[i].box;
-        spans[c] = i && pieces[i - 1].line == c ? merge_boxes(spans[c], box)
-                                                : box;
+        spans[c] =
+            i && pieces[i - 1].line == c ? merge_boxes(spans[c], box) : box;
     }
     if (ok && n)
     {
@@ -811,8 +810,7 @@ LetterGrid *segment_grid_letters(const Image *image, Rect grid)
     {
         Rect *cell = &cells[(size_t)pieces[i].line * columns +
                             find_column(spans, columns, pieces[i].box)];
-        *cell = cell->width ? merge_boxes(*cell, pieces[i].box)
-                            : pieces[i].box;
+        *cell = cell->width ? merge_boxes(*cell, pieces[i].box) : pieces[i].box;
     }
     if (ok && n)
         ok = drop_sparse(cells, &rows, &columns);

@@ -13,8 +13,7 @@ int letter_grid_save(const LetterGrid *grid, const char *directory)
         for (int col = 0; col < grid->columns; col++)
         {
             char path[1024];
-            int length = snprintf(path, sizeof(path),
-                                  "%s/grid_%03d_%03d.png",
+            int length = snprintf(path, sizeof(path), "%s/grid_%03d_%03d.png",
                                   directory, row, col);
             if (length < 0 || (size_t)length >= sizeof(path) ||
                 !image_save(grid->letters[row][col], path))
@@ -33,13 +32,12 @@ int word_list_save(const WordList *list, const char *directory)
         for (int j = 0; j < list->words[i].length; j++)
         {
             char path[1024];
-            int length = snprintf(path, sizeof(path),
-                                  "%s/word_%03d_%03d.png", directory, i, j);
+            int length = snprintf(path, sizeof(path), "%s/word_%03d_%03d.png",
+                                  directory, i, j);
             if (length < 0 || (size_t)length >= sizeof(path) ||
                 !image_save(list->words[i].letters[j], path))
             {
-                fprintf(stderr, "Could not save word %d letter %d.\n",
-                        i, j);
+                fprintf(stderr, "Could not save word %d letter %d.\n", i, j);
                 return 0;
             }
         }
@@ -54,9 +52,9 @@ int component_list_save(const ComponentList *list, const char *directory)
     {
         Rect box = list->items[i].box;
         char path[1024];
-        int length = snprintf(path, sizeof(path),
-                              "%s/component_%04zu_x%d_y%d.png",
-                              directory, i, box.x, box.y);
+        int length =
+            snprintf(path, sizeof(path), "%s/component_%04zu_x%d_y%d.png",
+                     directory, i, box.x, box.y);
         if (length < 0 || (size_t)length >= sizeof(path) ||
             !image_save(list->items[i].letter, path))
             ok = 0;
@@ -111,11 +109,10 @@ int word_list_debug_save(const Image *image, const WordList *list,
     for (int i = 0; i < list->count; i++)
     {
         const Uint8 *color = palette[i % 5];
-        outline(surface, list->words[i].box, 3,
-                SDL_MapRGBA(surface->format, color[0], color[1], color[2],
-                            255));
-        for (int j = 0; list->words[i].boxes && j < list->words[i].length;
-             j++)
+        outline(
+            surface, list->words[i].box, 3,
+            SDL_MapRGBA(surface->format, color[0], color[1], color[2], 255));
+        for (int j = 0; list->words[i].boxes && j < list->words[i].length; j++)
             outline(surface, list->words[i].boxes[j], 0, red);
     }
     int result = IMG_SavePNG(surface, path) == 0;

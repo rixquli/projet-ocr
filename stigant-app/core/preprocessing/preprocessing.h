@@ -39,8 +39,7 @@ int components_find_skew(const Component *letters, size_t count, int height,
 Image *image_draw_boxes(const Image *image, const Component *items,
                         size_t count);
 // boxes can be NULL -> returns 1, 0 if too few letters, -1 on failure
-int image_find_letter_skew(const Image *image, double *degrees,
-                           Image **boxes);
+int image_find_letter_skew(const Image *image, double *degrees, Image **boxes);
 
 // Intermediate images, to look at them (the caller frees them)
 typedef struct

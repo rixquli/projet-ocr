@@ -4,20 +4,41 @@ Gayerie Adrien, Lipski Joel, Barrafitte Sohan, Privat Theo
 
 ## Build
 
-The project needs a C compiler, pkg-config, SDL2 and SDL2_image. Check them
-on an EPITA machine:
+The project needs a C compiler, pkg-config, SDL2 and SDL2_image for the core,
+GTK 3 and fontconfig for the app. Check them on an EPITA machine:
 
-    pkg-config --modversion sdl2 SDL2_image
+    pkg-config --modversion sdl2 SDL2_image gtk+-3.0 fontconfig
     make
 
 From the root, `make` builds the core and the GTK app, `make demo` runs the
-preprocessing on the images of stigant-app/core/data/test_images (results in
-demo/), and `make clean` removes everything.
+preprocessing on the images of data/test_images (results in demo/), and
+`make clean` removes everything. `make format` applies the code style of
+.clang-format and `make check-format` only checks it.
+
+The data/ directory at the root holds the test images, the trained weights
+(weights.bin) and the CSV files of the neural network.
 
 SDL2_image is a separate library from SDL2. It is used to load and save PNG
 images. No image processing algorithm is delegated to it.
 
-## Run
+## App
+
+Stigant is the GTK app. It has two modes, Solve and Generate:
+
+    cd stigant-app
+    make run
+
+Solve imports a PNG of a word search. The image is straightened (the angle
+can be corrected by hand), the grid and the word list are read by the neural
+network, and each word found is circled on the grid.
+
+Generate builds a grid of 10, 12 or 15 cells from a title and a list of 3 to
+20 words. The solutions can be shown, the grid shuffled, and the result
+exported as a PDF.
+
+The app does not use SDL: images are loaded by GTK and passed to the core.
+
+## Core
 
 Build and run from stigant-app/core. Create the output directory first:
 
@@ -62,7 +83,7 @@ To check the estimate, skew_test turns a straight image from -40 to 40
 degrees and prints the expected and estimated corrections:
 
     make skew_test
-    ./skew_test data/test_images/level_1_image_1.png
+    ./skew_test ../../data/test_images/level_1_image_1.png
 
 Extract a grid with visible borders, and also the word list next to it:
 
@@ -112,30 +133,41 @@ chain on a gray image.
 
 ## Neural network
 
-The letter classifier does not need SDL:
+The letter classifier takes a 28 by 28 image (784 inputs) and returns one
+probability per letter, through a hidden layer of 256 neurons. The sizes are
+in include/config.h. The app loads the trained weights from data/weights.bin.
 
-    make nn
-    ./ocr_nn
+neural_network/main.c evaluates the network on a test CSV. Without
+data/weights.bin, it first trains on the CSV files it lists and saves the
+weights. It is run from stigant-app/core. The large CSV files go in
+data/_train and are not in the repository.
 
-It reads the trained weights from data/weights.bin and evaluates the CSV files
-listed in neural_network/ocr.c. Without data/weights.bin, it trains first and
-saves them.
+neural_network/utils/generate_letters draws training letters from font.ttf,
+with SDL2_ttf: 10 images of 28 by 28 per character, with a random size and a
+rotation of at most 10 degrees, saved as upper_A_00.png or lower_a_00.png:
+
+    cd stigant-app/core/neural_network/utils/generate_letters
+    make
+    ./generate_letters
 
 ## Solver
 
-The word search solver does not need SDL either:
+The solver works on the probabilities of the network, not on letters. A word
+is tried at every cell and in all eight directions, including backwards and
+diagonals. The score is the sum of the logs of the probabilities of its
+letters, and the best position is kept. A badly read letter lowers the score
+but does not hide the word. A match with a low average score is reported as
+doubtful.
 
-    make solver
-    ./solver/solver solver/test hello
+It is called by the app through `get_solution()` in solver/solver.h.
 
-The grid file contains one row of uppercase letters per line. All rows must
-have the same length; empty lines are ignored. The word is case insensitive
-and is searched in all eight directions, including backwards and diagonals.
+## Grid generator
 
-The program prints the first and last letter of the first match as
-(column, row)(column, row), starting at zero:
+    make grid_gen
+    ./grid_gen 12 normal CHAT CHIEN LAPIN
 
-    $ ./solver/solver solver/test hello
-    (9, 8)(5, 8)
-
-If the word is not in the grid, it prints Not found.
+The size is 10, 12 or 15 and the difficulty easy, normal or hard. Easy places
+the words to the right and down, normal adds two diagonals, hard uses the
+eight directions. With no argument, it makes a hard 10 by 10 grid from a
+default list. The program prints the grid, where each word was placed, and
+checks that all of them can be found.
