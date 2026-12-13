@@ -35,8 +35,10 @@ Preprocessing, in order:
   lines 1 pixel thick, so it is off by default;
 - black and white with Sauvola's local threshold, which handles uneven
   lighting. Otsu's global threshold or a fixed one can be chosen instead;
-- removal of black specks smaller than 1/20000 of the image;
-- rotation.
+- removal of black specks smaller than 1/20000 of the image, or than a quarter
+  of an average letter if that is less, so that a thin I is kept;
+- rotation of the gray image with bilinear interpolation, which is then made
+  black and white again.
 
     ./ocr input.png output --otsu
     ./ocr input.png output --threshold 180
@@ -47,12 +49,12 @@ Rotate clockwise by 15 degrees, or estimate a correction between -30 and 30
     ./ocr input.png output --rotate 15
     ./ocr input.png output --auto
 
+rotated_auto.png shows the rotated gray image.
+
 `--auto` relies on the dark lines of the grid. Without borders, use
 `--auto-letters` instead: the angle, between -45 and 45, comes from the
-alignment of the letters. The gray image is then rotated once, with bilinear
-interpolation, and made black and white again. components.png shows the
-letters used and rotated_auto.png the rotated gray image. With fewer than 30
-letters, only `--rotate` is applied. The two options cannot be combined:
+alignment of the letters. components.png shows the letters used. With fewer
+than 30 letters, only `--rotate` is applied. The two options cannot be combined:
 
     ./ocr input.png output --auto-letters
 

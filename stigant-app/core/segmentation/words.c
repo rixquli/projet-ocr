@@ -14,7 +14,7 @@
 #define MERGE_OVERLAP 0.5
 #define MERGE_GAP 0.4
 #define RLSA_FACTOR 0.8
-#define SPLIT_RATIO 1.1
+#define SPLIT_RATIO 1.2
 #define SPLIT_MIN_WIDTH 2
 #define SPLIT_MAX_BLACK 0.15
 #define SPLIT_MIN_PART 0.3
@@ -466,9 +466,12 @@ static int fill_word(const Image *image, const Rect *boxes, size_t count,
             found[n++] = boxes[i];
     qsort(found, n, sizeof(*found), by_left);
     int local = typical_width(found, n);
+    // Too few letters in a word: its median can be too narrow
+    if (local >= 0 && local < typical)
+        local = typical;
     int length = 0;
     for (size_t i = 0; local >= 0 && i < n; i++)
-        length += split_letter(image, found[i], local ? local : typical,
+        length += split_letter(image, found[i], local,
                                word->boxes + length);
     free(found);
     word->letters = calloc(length ? (size_t)length : 1,

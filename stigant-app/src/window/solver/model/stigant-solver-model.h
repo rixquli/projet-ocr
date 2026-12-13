@@ -83,9 +83,9 @@ const char *stigant_solver_model_get_error(StigantSolverModel *self);
 void       stigant_solver_model_set_pixbuf(StigantSolverModel *self, GdkPixbuf *pixbuf);
 GdkPixbuf *stigant_solver_model_get_pixbuf(StigantSolverModel *self);
 
-// Black and white image for the core: the model takes ownership
-void         stigant_solver_model_set_binary(StigantSolverModel *self, Image *binary);
-const Image *stigant_solver_model_get_binary(StigantSolverModel *self);
+// Gray image for the core: the model takes ownership
+void         stigant_solver_model_set_gray(StigantSolverModel *self, Image *gray);
+const Image *stigant_solver_model_get_gray(StigantSolverModel *self);
 
 // Rotation = quarter_turns * 90 + angle (degrees, clockwise)
 void   stigant_solver_model_set_angle(StigantSolverModel *self, double angle);
