@@ -39,7 +39,8 @@ GdkPixbuf *stigant_image_to_pixbuf(const Image *image)
                                        image->width, image->height);
     for (int y = 0; y < image->height; y++)
     {
-        guchar *row = gdk_pixbuf_get_pixels(pixbuf) + y * gdk_pixbuf_get_rowstride(pixbuf);
+        guchar *row = gdk_pixbuf_get_pixels(pixbuf) +
+                      y * gdk_pixbuf_get_rowstride(pixbuf);
         // Same gray value for red, green and blue
         for (int x = 0; x < image->width; x++)
             memset(row + x * 3, image->pixels[y * image->width + x], 3);

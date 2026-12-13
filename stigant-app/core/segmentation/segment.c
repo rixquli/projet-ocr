@@ -64,10 +64,14 @@ Image *image_letter(const Image *image, int x, int y, int width, int height)
         for (int px = x; px < x + width; px++)
             if (image->pixels[(size_t)py * image->width + px] == 0)
             {
-                if (px < left) left = px;
-                if (px > right) right = px;
-                if (py < top) top = py;
-                if (py > bottom) bottom = py;
+                if (px < left)
+                    left = px;
+                if (px > right)
+                    right = px;
+                if (py < top)
+                    top = py;
+                if (py > bottom)
+                    bottom = py;
             }
     if (right < left)
         return NULL;
@@ -131,8 +135,8 @@ LetterGrid *segment_grid(const Image *image)
         return NULL;
     grid->rows = ny - 1;
     grid->columns = nx - 1;
-    grid->area = (Rect){xs[0], ys[0], xs[nx - 1] - xs[0] + 1,
-                        ys[ny - 1] - ys[0] + 1};
+    grid->area =
+        (Rect){xs[0], ys[0], xs[nx - 1] - xs[0] + 1, ys[ny - 1] - ys[0] + 1};
     grid->letters = calloc((size_t)grid->rows, sizeof(*grid->letters));
     if (!grid->letters)
     {
@@ -141,8 +145,8 @@ LetterGrid *segment_grid(const Image *image)
     }
     for (int row = 0; row < grid->rows; row++)
     {
-        grid->letters[row] = calloc((size_t)grid->columns,
-                                    sizeof(*grid->letters[row]));
+        grid->letters[row] =
+            calloc((size_t)grid->columns, sizeof(*grid->letters[row]));
         if (!grid->letters[row])
         {
             letter_grid_free(grid);
@@ -152,17 +156,18 @@ LetterGrid *segment_grid(const Image *image)
         {
             int margin_x = (xs[col + 1] - xs[col]) / 10;
             int margin_y = (ys[row + 1] - ys[row]) / 10;
-            if (margin_x < 2) margin_x = 2;
-            if (margin_y < 2) margin_y = 2;
+            if (margin_x < 2)
+                margin_x = 2;
+            if (margin_y < 2)
+                margin_y = 2;
             Rect box = {xs[col] + margin_x, ys[row] + margin_y,
                         xs[col + 1] - xs[col] - 2 * margin_x,
                         ys[row + 1] - ys[row] - 2 * margin_y};
-            grid->letters[row][col] = image_letter(image, box.x, box.y,
-                                                   box.width, box.height);
+            grid->letters[row][col] =
+                image_letter(image, box.x, box.y, box.width, box.height);
             if (!grid->letters[row][col])
             {
-                fprintf(stderr, "Could not extract cell (%d, %d).\n",
-                        row, col);
+                fprintf(stderr, "Could not extract cell (%d, %d).\n", row, col);
                 letter_grid_free(grid);
                 return NULL;
             }
@@ -219,8 +224,8 @@ ComponentList *segment_components(const Image *image, Rect area)
     for (size_t i = 0; ok && i < kept; i++)
     {
         Rect box = components[i].box;
-        Image *letter = image_letter(image, box.x, box.y, box.width,
-                                     box.height);
+        Image *letter =
+            image_letter(image, box.x, box.y, box.width, box.height);
         ok = letter != NULL;
         if (ok)
             list->items[list->count++] = (ComponentLetter){box, letter};

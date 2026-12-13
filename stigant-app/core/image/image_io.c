@@ -12,9 +12,8 @@ Image *image_load(const char *path)
     if (!loaded)
         return NULL;
 
-    SDL_Surface *surface = SDL_ConvertSurfaceFormat(loaded,
-                                                    SDL_PIXELFORMAT_RGBA32,
-                                                    0);
+    SDL_Surface *surface =
+        SDL_ConvertSurfaceFormat(loaded, SDL_PIXELFORMAT_RGBA32, 0);
     SDL_FreeSurface(loaded);
     if (!surface)
         return NULL;

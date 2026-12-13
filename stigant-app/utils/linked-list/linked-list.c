@@ -6,7 +6,8 @@ LinkedList *linked_list_new(size_t max_length)
 {
     LinkedList *list = calloc(1, sizeof(LinkedList));
 
-    if (!list){
+    if (!list)
+    {
         return NULL;
     }
 
@@ -16,19 +17,22 @@ LinkedList *linked_list_new(size_t max_length)
 
 int linked_list_add_last(LinkedList *list, const char *data)
 {
-    if (!list || !data || list->length >= list->max_length){
+    if (!list || !data || list->length >= list->max_length)
+    {
         return 0;
     }
 
     LinkedListNode *node = malloc(sizeof(LinkedListNode));
 
-    if (!node){
+    if (!node)
+    {
         return 0;
     }
 
     node->data = malloc(strlen(data) + 1);
 
-    if (!node->data) {
+    if (!node->data)
+    {
         free(node);
         return 0;
     }
@@ -36,10 +40,13 @@ int linked_list_add_last(LinkedList *list, const char *data)
     strcpy(node->data, data);
     node->next = NULL;
 
-    if (!list->head) {
+    if (!list->head)
+    {
         list->head = node;
         list->tail = node;
-    } else {
+    }
+    else
+    {
         list->tail->next = node;
         list->tail = node;
     }
@@ -51,15 +58,18 @@ int linked_list_add_last(LinkedList *list, const char *data)
 
 int linked_list_remove(LinkedList *list, const char *data)
 {
-    if (!list || !data){
+    if (!list || !data)
+    {
         return 0;
     }
 
     LinkedListNode *current = list->head;
     LinkedListNode *previous = NULL;
 
-    while (current) {
-        if (strcmp(current->data, data) == 0) {
+    while (current)
+    {
+        if (strcmp(current->data, data) == 0)
+        {
 
             if (previous)
                 previous->next = current->next;
@@ -91,7 +101,8 @@ void linked_list_free(LinkedList *list)
 
     LinkedListNode *current = list->head;
 
-    while (current) {
+    while (current)
+    {
         LinkedListNode *next = current->next;
 
         free(current->data);
@@ -105,7 +116,8 @@ void linked_list_free(LinkedList *list)
 
 void linked_list_print(const LinkedList *list)
 {
-    if (!list) {
+    if (!list)
+    {
         printf("(null list)\n");
         return;
     }
@@ -114,7 +126,8 @@ void linked_list_print(const LinkedList *list)
 
     const LinkedListNode *current = list->head;
 
-    while (current) {
+    while (current)
+    {
         printf("\"%s\" -> ", current->data);
         current = current->next;
     }

@@ -7,7 +7,8 @@
 
 #include "config.h"
 
-typedef struct dataset {
+typedef struct dataset
+{
     float **data;
     char *expected_output;
     size_t rows;
