@@ -155,7 +155,7 @@ void stigant_solver_controller_load_example(StigantSolverController *self)
 
 typedef struct
 {
-    Image *binary;
+    Image *gray;
     GdkPixbuf *preview;
     double skew;
 } CleanResult;
@@ -163,7 +163,7 @@ typedef struct
 static void clean_result_free(gpointer data)
 {
     CleanResult *res = data;
-    image_free(res->binary);
+    image_free(res->gray);
     g_clear_object(&res->preview);
     g_free(res);
 }
@@ -182,9 +182,9 @@ static void clean_thread(GTask *task, gpointer source_object,
 
     PreprocessOptions options = {BINARIZE_SAUVOLA, 0, 0, 0.0, 0, 0};
     Image *binary = preprocess(gray, &options, NULL, NULL);
-    image_free(gray);
     if (binary == NULL)
     {
+        image_free(gray);
         g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED,
                                 "Le nettoyage de l'image a échoué");
         return;
@@ -196,6 +196,7 @@ static void clean_thread(GTask *task, gpointer source_object,
     int found = image_find_letter_skew(binary, &skew, NULL);
     if (found < 0)
     {
+        image_free(gray);
         image_free(binary);
         g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED,
                                 "Le calcul de l'angle automatique a échoué");
@@ -205,9 +206,10 @@ static void clean_thread(GTask *task, gpointer source_object,
         skew = image_find_skew(binary);
 
     CleanResult *res = g_new0(CleanResult, 1);
-    res->binary = binary;
+    res->gray = gray;
     res->skew = skew;
     res->preview = stigant_image_to_pixbuf(binary);
+    image_free(binary);
 
     g_task_return_pointer(task, res, clean_result_free);
 }
@@ -226,9 +228,9 @@ static void on_clean_done(GObject *source_object, GAsyncResult *result,
         return;
     }
 
-    // The model takes the binary image, the result struct gives it away
-    stigant_solver_model_set_binary(self->model, res->binary);
-    res->binary = NULL;
+    // The model takes the gray image, the result struct gives it away
+    stigant_solver_model_set_gray(self->model, res->gray);
+    res->gray = NULL;
 
     stigant_solver_model_set_pixbuf(self->model, res->preview);
     stigant_solver_model_set_auto_angle(self->model, res->skew);
@@ -281,14 +283,14 @@ void stigant_solver_controller_auto_angle(StigantSolverController *self)
 // DIGITIZATION
 typedef struct
 {
-    Image *binary;
+    Image *gray;
     double rotation;
 } DigitizeTaskData;
 
 static void digitize_task_data_free(gpointer data)
 {
     DigitizeTaskData *task_data = data;
-    image_free(task_data->binary);
+    image_free(task_data->gray);
     g_free(task_data);
 }
 
@@ -321,8 +323,10 @@ static void digitize_thread(GTask *task, gpointer source_object,
 {
     DigitizeTaskData *data = task_data;
 
-    // Straighten with the angle chosen by the user
-    Image *rotated = image_rotate(data->binary, data->rotation);
+    // Straighten the gray image with the angle chosen by the user, then black
+    // and white: rotating black and white pixels breaks thin letters
+    PreprocessOptions options = {BINARIZE_SAUVOLA, 0, 0, data->rotation, 0, 0};
+    Image *rotated = preprocess(data->gray, &options, NULL, NULL);
     if (rotated == NULL)
     {
         g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED,
@@ -450,14 +454,14 @@ void stigant_solver_controller_start_digitize(StigantSolverController *self)
 {
     g_return_if_fail(STIGANT_IS_SOLVER_CONTROLLER(self));
 
-    const Image *binary = stigant_solver_model_get_binary(self->model);
-    if (binary == NULL || is_loading(self))
+    const Image *gray = stigant_solver_model_get_gray(self->model);
+    if (gray == NULL || is_loading(self))
         return;
 
     DigitizeTaskData *data = g_new0(DigitizeTaskData, 1);
-    data->binary = image_clone(binary);
+    data->gray = image_clone(gray);
     data->rotation = stigant_solver_model_get_rotation(self->model);
-    if (data->binary == NULL)
+    if (data->gray == NULL)
     {
         digitize_task_data_free(data);
         return;

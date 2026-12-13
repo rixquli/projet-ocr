@@ -36,7 +36,7 @@ struct _StigantSolverModel
     char *error;
 
     GdkPixbuf *pixbuf; // what the drawing area shows
-    Image *binary;     // what the core works on
+    Image *gray;       // what the core works on
 
     double angle;
     double auto_angle;
@@ -82,7 +82,7 @@ static void stigant_solver_model_finalize(GObject *object)
     g_free(self->image_path);
     g_free(self->error);
     g_clear_object(&self->pixbuf);
-    image_free(self->binary);
+    image_free(self->gray);
     solver_result_free(self->result);
     G_OBJECT_CLASS(stigant_solver_model_parent_class)
         ->finalize(object); // let the parent free itself
@@ -240,7 +240,7 @@ void stigant_solver_model_reset(StigantSolverModel *self)
     g_return_if_fail(STIGANT_IS_SOLVER_MODEL(self));
 
     stigant_solver_model_set_result(self, NULL);
-    stigant_solver_model_set_binary(self, NULL);
+    stigant_solver_model_set_gray(self, NULL);
     stigant_solver_model_set_pixbuf(self, NULL);
     stigant_solver_model_set_auto_angle(self, 0);
     stigant_solver_model_set_angle(self, 0);
@@ -360,21 +360,21 @@ GdkPixbuf *stigant_solver_model_get_pixbuf(StigantSolverModel *self)
     return self->pixbuf;
 }
 
-// BINARY (no property: only the controller reads it)
-void stigant_solver_model_set_binary(StigantSolverModel *self, Image *binary)
+// GRAY (no property: only the controller reads it)
+void stigant_solver_model_set_gray(StigantSolverModel *self, Image *gray)
 {
     g_return_if_fail(STIGANT_IS_SOLVER_MODEL(self));
 
-    if (self->binary == binary)
+    if (self->gray == gray)
         return;
-    image_free(self->binary);
-    self->binary = binary;
+    image_free(self->gray);
+    self->gray = gray;
 }
 
-const Image *stigant_solver_model_get_binary(StigantSolverModel *self)
+const Image *stigant_solver_model_get_gray(StigantSolverModel *self)
 {
     g_return_val_if_fail(STIGANT_IS_SOLVER_MODEL(self), NULL);
-    return self->binary;
+    return self->gray;
 }
 
 // ANGLES
